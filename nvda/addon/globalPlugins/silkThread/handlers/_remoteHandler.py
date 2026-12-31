@@ -1,0 +1,305 @@
+# SilkThread
+# Copyright 2023 Leonard de Ruijter <alderuijter@gmail.com>
+# License: GNU General Public License version 2.0 or later
+
+import os.path
+import typing
+from abc import abstractmethod
+
+import addonHandler
+import api
+import globalVars
+import keyboardHandler
+import nvwave
+import speech
+import ui
+import winUser
+import wx
+from autoSettingsUtils.driverSetting import DriverSetting
+from driverHandler import Driver
+from extensionPoints import AccumulatingDecider
+from hwIo.ioThread import IoThread
+from logHandler import log
+
+if typing.TYPE_CHECKING:
+	from gettext import gettext as _
+	from gettext import pgettext
+
+	from ....lib import configuration, namedPipe, nvdaCompat, protocol
+else:
+	addon: addonHandler.Addon = addonHandler.getCodeAddon()
+	configuration = addon.loadModule("lib.configuration")
+	namedPipe = addon.loadModule("lib.namedPipe")
+	nvdaCompat = addon.loadModule("lib.nvdaCompat")
+	protocol = addon.loadModule("lib.protocol")
+
+addonHandler.initTranslation()
+
+
+MAX_TIME_SINCE_INPUT_FOR_REMOTE_SESSION_FOCUS = 200
+# Milliseconds after the end of a session in which its window closes.
+CAPS_LOCK_END_DELAY = 1000
+ERROR_BROKEN_PIPE = 109
+DriverT = typing.TypeVar("DriverT", bound=Driver)
+_MISSING = object()
+
+
+class RemoteHandler[DriverT: Driver](protocol.RemoteProtocolHandler[namedPipe.NamedPipeClient]):
+	decide_remoteDisconnect: AccumulatingDecider
+	_remoteSessionhasFocus: bool | None = None
+	_driver: DriverT
+	_abstract__driver = True
+
+	def _get__driver(self) -> DriverT:
+		raise NotImplementedError
+
+	def __new__(cls, *args, **kwargs):
+		obj = super().__new__(cls, *args, **kwargs)
+		obj.decide_remoteDisconnect = AccumulatingDecider(defaultDecision=False)
+		return obj
+
+	def initIo(
+		self,
+		ioThread: IoThread,
+		pipeName: str,
+	):
+		self._dev = namedPipe.NamedPipeClient(
+			pipeName=pipeName,
+			onReceive=self._onReceive,
+			onReadError=self._onReadError,
+			ioThread=ioThread,
+		)
+
+	def __init__(
+		self,
+		ioThread: IoThread,
+		pipeName: str,
+	):
+		super().__init__()
+		self._pendingSettings: protocol.PendingValueStore[protocol.AttributeT, typing.Any] = (
+			protocol.PendingValueStore()
+		)
+		self._knownSettings: set[str] = set()
+		self.initIo(ioThread, pipeName)
+
+		self._onConnected(True)
+
+	def _onConnected(self, connected: bool = True):
+		if connected:
+			self.sendHello()
+			self._handleDriverChanged(self._driver)
+		wx.CallAfter(self._handleNotifications, connected)
+
+	def _handleNotifications(self, connected: bool):
+		if protocol.isRefused(self.driverType):
+			# The refusal was announced, and the server tries again about twice a second.
+			return
+		notifications = configuration.getConnectionNotifications()
+		if notifications & configuration.ConnectionNotifications.MESSAGES:
+			match self.driverType:
+				case protocol.DriverType.SPEECH:
+					# Translators: Translation of the connection type in connection messages
+					driverTypeString = pgettext("connection type", "speech")
+				case protocol.DriverType.BRAILLE:
+					# Translators: Translation of the connection type in connection messages
+					driverTypeString = pgettext("connection type", "braille")
+
+			connectedString = (
+				# Translators: Translation of the connection status in connection messages.
+				_("connected")
+				if connected
+				# Translators: Translation of the connection status in connection messages.
+				else _("disconnected")
+			)
+			# Translators: Translation of the connection message.
+			# (E.g. "Remote braille/speech  connected/disconnected")
+			msg = _("Remote {} {}").format(driverTypeString, connectedString)
+			ui.message(msg, speechPriority=speech.speech.Spri.NEXT)
+		if notifications & configuration.ConnectionNotifications.SOUNDS:
+			wave = "connected" if connected else "disconnected"
+			wavePath = os.path.join(globalVars.appDir, "waves", f"{wave}.wav")
+			nvwave.playWaveFile(wavePath)
+
+	def event_gainFocus(self, _obj):
+		# Invalidate the property cache to ensure that hasFocus will be fetched again.
+		# Normally, hasFocus should be cached since it is pretty expensive
+		# and should never try to fetch the time since input from the remote driver
+		# more than once per core cycle.
+		# However, if we don't clear the cache here, the braille handler won't be enabled correctly
+		# for the first focus outside the remote window.
+		self.invalidateCache()
+		self._remoteSessionhasFocus = None
+		self._applyRemoteCapsLockToggle()
+
+	def _offeredSettings(self, driver: DriverT | None = None) -> dict[str, DriverSetting]:
+		"""The settings of the local driver the server may read and change at this moment."""
+		if not configuration.getDriverSettingsManagement():
+			return {}
+		if driver is None:
+			driver = self._driver
+		return {s.id: s for s in driver.supportedSettings if not s.id.startswith("_")}
+
+	@protocol.attributeSender(protocol.GenericAttribute.SUPPORTED_SETTINGS)
+	def _outgoing_supportedSettings(self, driver: DriverT | None = None) -> list:
+		settings = self._offeredSettings(driver)
+		# A request on its way may still name a setting of an earlier offer.
+		self._knownSettings.update(settings)
+		return protocol.settings.encodeSettings(settings.values())
+
+	@protocol.attributeSender("available*s")
+	def _outgoing_availableSettingValues(self, attribute: protocol.AttributeT) -> dict:
+		if not any(protocol.settings.availableValuesName(name) == attribute for name in self._knownSettings):
+			raise protocol.ProtocolError("Request for the values of a setting that was not offered")
+		for name, setting in self._offeredSettings().items():
+			if protocol.settings.availableValuesName(name) == attribute and protocol.settings.isListSetting(
+				setting,
+			):
+				return protocol.settings.encodeAvailableValues(getattr(self._driver, attribute))
+		return {}
+
+	def _knownSetting(self, attribute: protocol.AttributeT) -> str:
+		name = attribute[len(protocol.SETTING_ATTRIBUTE_PREFIX) :]
+		if name not in self._knownSettings:
+			raise protocol.ProtocolError("Setting that was not offered")
+		return name
+
+	@protocol.attributeReceiver(protocol.SETTING_ATTRIBUTE_PREFIX + "*")
+	def _incoming_setting(self, attribute: protocol.AttributeT, value: object) -> object:
+		self._knownSetting(attribute)
+		if type(value) not in (bool, int, str):
+			raise ValueError("Value of a setting is not a plain value")
+		return value
+
+	@_incoming_setting.updateCallback
+	def _queueIncomingSettingOnDriver(self, attribute: protocol.AttributeT, value: typing.Any):
+		if self._pendingSettings.push(attribute, value):
+			self._queueFunctionOnMainThread(self._applyPendingSettings)
+
+	def _applyPendingSettings(self):
+		self._pendingSettings.drain(self._setIncomingSettingOnDriver)
+
+	def _setIncomingSettingOnDriver(self, attribute: protocol.AttributeT, value: typing.Any):
+		"""Type, range and permission are checked against the driver as it is now."""
+		name = attribute[len(protocol.SETTING_ATTRIBUTE_PREFIX) :]
+		setting = self._offeredSettings().get(name)
+		if setting is None:
+			return
+		try:
+			protocol.settings.checkValue(setting, value)
+		except ValueError:
+			log.warning("Remote value does not fit the local setting")
+			return
+		if protocol.settings.isListSetting(setting) and value not in getattr(
+			self._driver,
+			protocol.settings.availableValuesName(name),
+		):
+			return
+		self._setDriverSetting(name, value)
+
+	def _setDriverSetting(self, name: str, value: typing.Any):
+		setattr(self._driver, name, value)
+
+	@protocol.attributeSender(protocol.SETTING_ATTRIBUTE_PREFIX + "*")
+	def _outgoing_setting(self, attribute: protocol.AttributeT) -> object:
+		name = self._knownSetting(attribute)
+		if name not in self._offeredSettings():
+			return None
+		pending = self._pendingSettings.get(attribute, _MISSING)
+		if pending is not _MISSING:
+			return pending
+		value = self._getDriverSetting(name)
+		return value if type(value) in (bool, int, str) else None
+
+	def _getDriverSetting(self, name: str) -> object:
+		return getattr(self._driver, name)
+
+	_remoteProcessHasFocus: bool
+
+	def _get__remoteProcessHasFocus(self):
+		focus = api.getFocusObject()
+		return focus.processID in (
+			self._dev.pipeProcessId,
+			self._dev.pipeParentProcessId,
+		)
+
+	hasFocus: bool
+
+	def _get_hasFocus(self) -> bool:
+		remoteProcessHasFocus = self._remoteProcessHasFocus
+		if not remoteProcessHasFocus:
+			return remoteProcessHasFocus
+		if self._remoteSessionhasFocus is not None:
+			return self._remoteSessionhasFocus
+		log.debug("Requesting time since input from remote driver")
+		attribute = protocol.GenericAttribute.TIME_SINCE_INPUT
+		self.requestRemoteAttribute(attribute)
+		return False
+
+	@protocol.attributeReceiver(protocol.GenericAttribute.TIME_SINCE_INPUT, defaultValue=False)
+	def _incoming_timeSinceInput(self, value: object) -> int:
+		if type(value) is not int or value < 0:
+			raise ValueError("Invalid time since input")
+		return value
+
+	@_incoming_timeSinceInput.updateCallback
+	def _post_timeSinceInput(self, attribute: protocol.AttributeT, value: int):
+		assert attribute == protocol.GenericAttribute.TIME_SINCE_INPUT
+		self._remoteSessionhasFocus = value <= MAX_TIME_SINCE_INPUT_FOR_REMOTE_SESSION_FOCUS
+		if self._remoteSessionhasFocus:
+			self._handleRemoteSessionGainFocus()
+
+	def _handleRemoteSessionGainFocus(self):
+		return
+
+	@protocol.attributeReceiver(protocol.GenericAttribute.CAPS_LOCK_TOGGLE, defaultValue=None)
+	def _incoming_capsLockToggle(self, value: object) -> bool | None:
+		# A server that does not know the state reports None.
+		if value is not None and type(value) is not bool:
+			raise ValueError("Invalid caps lock state")
+		return value
+
+	@_incoming_capsLockToggle.updateCallback
+	def _post_capsLockToggle(self, attribute: protocol.AttributeT, _value: bool | None):
+		assert attribute == protocol.GenericAttribute.CAPS_LOCK_TOGGLE
+		self._queueFunctionOnMainThread(self._applyRemoteCapsLockToggle)
+
+	def _applyRemoteCapsLockToggle(self):
+		"""Aligns the local caps lock toggle state with the state last pushed by the server.
+
+		Runs only while the remote desktop client process does not have focus; otherwise
+		application is deferred to the next focus change.
+		"""
+		self._alignCapsLock(self._remoteCapsLockToggle())
+
+	def _remoteCapsLockToggle(self) -> bool | None:
+		return self._attributeValueProcessor.getValue(
+			protocol.GenericAttribute.CAPS_LOCK_TOGGLE,
+			fallBackToDefault=True,
+		)
+
+	def _alignCapsLockLater(self, remote: bool | None):
+		wx.CallLater(CAPS_LOCK_END_DELAY, self._alignCapsLock, remote)
+
+	def _alignCapsLock(self, remote: bool | None):
+		if remote is None or not configuration.getSynchronizeCapsLock() or self._remoteProcessHasFocus:
+			return
+		if bool(winUser.getKeyState(winUser.VK_CAPITAL) & 1) != remote:
+			keyboardHandler.KeyboardInputGesture.fromName("capsLock").send()
+
+	def _onReadError(self, error: int) -> bool:
+		return self.decide_remoteDisconnect.decide(handler=self, error=error)
+
+	def _disconnectOnProtocolError(self):
+		self._onReadError(ERROR_BROKEN_PIPE)
+
+	@abstractmethod
+	# driver is positional-only: subclasses rename it (display/synth) to match the keyword
+	# used by the braille.displayChanged / synthChanged extension points they register with.
+	def _handleDriverChanged(self, driver: DriverT, /):
+		self._attributeSenderStore(protocol.GenericAttribute.SUPPORTED_SETTINGS, driver=driver)
+
+	def terminate(self):
+		self._onConnected(False)
+		# In the window every press of caps lock switched the local lock, whatever it did there.
+		wx.CallAfter(self._alignCapsLockLater, self._remoteCapsLockToggle())
+		super().terminate()

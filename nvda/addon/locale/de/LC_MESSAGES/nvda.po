@@ -1,0 +1,251 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: SilkThread-NVDA\n"
+"Report-Msgid-Bugs-To: https://github.com/helmsaccess/SilkThread/issues\n"
+"PO-Revision-Date: 2026-12-30 00:00+0100\n"
+"Last-Translator: Emanuel Helms <emanuel@helmsaccess.de>\n"
+"Language: de\n"
+"Language-Team: German\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Translators: Name for a remote braille display.
+#: addon/brailleDisplayDrivers/silkThreadRemote.py:28
+msgid "SilkThread remote braille"
+msgstr "SilkThread-Remote-Braillezeile"
+
+#. Translators: Title of the diagnostics report dialog.
+#: addon/globalPlugins/silkThread/diagnostics.py:121
+msgid "SilkThread diagnostics"
+msgstr "SilkThread-Diagnose"
+
+#. Translators: Translation of the connection type in connection messages
+#: addon/globalPlugins/silkThread/handlers/_remoteHandler.py:98
+msgctxt "connection type"
+msgid "speech"
+msgstr "Sprachausgabe"
+
+#. Translators: Translation of the connection type in connection messages
+#: addon/globalPlugins/silkThread/handlers/_remoteHandler.py:101
+msgctxt "connection type"
+msgid "braille"
+msgstr "Braillezeile"
+
+#. Translators: Translation of the connection status in connection messages.
+#: addon/globalPlugins/silkThread/handlers/_remoteHandler.py:105
+msgid "connected"
+msgstr "verbunden"
+
+#. Translators: Translation of the connection status in connection messages.
+#: addon/globalPlugins/silkThread/handlers/_remoteHandler.py:108
+msgid "disconnected"
+msgstr "getrennt"
+
+#. Translators: Translation of the connection message.
+#. (E.g. "Remote braille/speech  connected/disconnected")
+#: addon/globalPlugins/silkThread/handlers/_remoteHandler.py:112
+#, python-brace-format
+msgid "Remote {} {}"
+msgstr "Remote-{} {}"
+
+#: addon/globalPlugins/silkThread/__init__.py:133
+#, python-brace-format
+msgid ""
+"SilkThread does nothing while {names} is active: only one of them may run. "
+"Disable or remove {names} in the add-on store and restart NVDA."
+msgstr "SilkThread ist untätig, solange {names} aktiv ist: Nur eines von beiden darf laufen. Deaktivieren oder entfernen Sie {names} im Add-on Store und starten Sie NVDA neu."
+
+#. Translators: The title of the window showing the log of the component
+#. that connects NVDA to the remote desktop client.
+#: addon/globalPlugins/silkThread/rdPipeLogViewer.py:28
+msgid "SilkThread connection component log"
+msgstr "Protokoll der SilkThread-Verbindungskomponente"
+
+#: addon/globalPlugins/silkThread/settingsPanel.py:42
+msgid ""
+"This is SilkThread {version}. The other computer needs SilkThread in the same version: SilkThread for NVDA "
+"or SilkThread for Orca on Linux. Update both sides together."
+msgstr "Dies ist SilkThread {version}. Der andere Computer benötigt SilkThread in derselben Version: SilkThread für NVDA oder unter Linux SilkThread für Orca. Aktualisieren Sie beide Seiten gemeinsam."
+
+#. Translators: The label for a list of check boxes in the settings panel
+#. to choose for which kind of remote sessions the add-on is active.
+#: addon/globalPlugins/silkThread/settingsPanel.py:51
+msgid "&Enable SilkThread for"
+msgstr "SilkThread &aktivieren für"
+
+#. Translators: The label for a setting in the settings panel to keep the caps lock key
+#. of this computer and of the remote computer in sync.
+#: addon/globalPlugins/silkThread/settingsPanel.py:67
+msgid "S&ynchronize the caps lock key with the remote computer"
+msgstr "&Feststelltaste mit dem Remotecomputer synchronisieren"
+
+#. Translators: This is the label for a group of options in the settings panel
+#. that apply when another computer connects to this computer.
+#: addon/globalPlugins/silkThread/settingsPanel.py:75
+msgid "Incoming remote sessions"
+msgstr "Eingehende Remotesitzungen"
+
+#. Translators: The label for a setting in the settings panel to let NVDA
+#. switch to the speech of the connecting computer whenever it offers it.
+#: addon/globalPlugins/silkThread/settingsPanel.py:83
+msgid "Switch to &remote speech automatically when available"
+msgstr "Automatisch zur Remote-&Sprachausgabe wechseln, sobald verfügbar"
+
+#. Translators: This is the label for a group of options in the settings panel
+#. that apply when this computer connects to a remote computer.
+#: addon/globalPlugins/silkThread/settingsPanel.py:91
+msgid "Outgoing remote sessions"
+msgstr "Ausgehende Remotesitzungen"
+
+#: addon/globalPlugins/silkThread/settingsPanel.py:100
+msgid ""
+"&Allow the remote computer to change speech and braille settings, including "
+"the voice"
+msgstr ""
+"Dem Remotecomputer erlauben, Sprach- und Brailleeinstellungen einschließlich "
+"der Stimme zu &ändern"
+
+#. Translators: The label for a setting in the settings panel to keep the support for
+#. outgoing remote sessions registered in Windows after NVDA has exited.
+#: addon/globalPlugins/silkThread/settingsPanel.py:109
+msgid "&Keep support for outgoing remote sessions after NVDA exits"
+msgstr ""
+"&Unterstützung für ausgehende Remotesitzungen nach dem Beenden von NVDA "
+"beibehalten"
+
+#. Translators: The label for a setting in the settings panel to enable
+#. outgoing remote sessions through the Microsoft Remote Desktop client.
+#: addon/globalPlugins/silkThread/settingsPanel.py:117
+msgid "Enable &Microsoft Remote Desktop support"
+msgstr "&Microsoft-Remotedesktop-Unterstützung aktivieren"
+
+#. Translators: The label for a combobox in the settings panel to control connection notifications.
+#: addon/globalPlugins/silkThread/settingsPanel.py:124
+msgid "&Notify of connection changes with"
+msgstr "&Benachrichtigung über Verbindungsänderungen mit"
+
+#. Translators: The label for a spin control in the settings panel to set the
+#. pitch change in percent applied to speech from the remote computer.
+#: addon/globalPlugins/silkThread/settingsPanel.py:137
+msgid "&Pitch change for speech from the remote computer (percent)"
+msgstr "&Tonhöhenänderung für Sprache vom Remotecomputer (Prozent)"
+
+#. Translators: The label for a combobox in the settings panel to control the log level
+#. of the component that connects NVDA to the remote desktop client.
+#: addon/globalPlugins/silkThread/settingsPanel.py:148
+msgid "Connection component &log level"
+msgstr "&Protokollstufe der Verbindungskomponente"
+
+#. Translators: The label for a button in the settings panel to open the log
+#. of the component that connects NVDA to the remote desktop client.
+#: addon/globalPlugins/silkThread/settingsPanel.py:159
+msgid "Open connection component log..."
+msgstr "Protokoll der Verbindungskomponente öffnen..."
+
+#. Translators: The label for a button in the settings panel to open a diagnostics report.
+#: addon/globalPlugins/silkThread/settingsPanel.py:164
+msgid "Open diagnostics report..."
+msgstr "Diagnosebericht öffnen..."
+
+#. Translators: The label for a button in the settings panel to open the list of changes
+#. in the web browser.
+#: addon/globalPlugins/silkThread/settingsPanel.py
+msgid "Open &changelog"
+msgstr "Ä&nderungen öffnen"
+
+#. Translators: Message to report wrong configuration of operating mode.
+#: addon/globalPlugins/silkThread/settingsPanel.py:191
+msgid ""
+"You need to enable SilkThread for at least incoming or outgoing remote "
+"sessions."
+msgstr "Sie müssen SilkThread für mindestens eingehende oder ausgehende Remotesitzungen aktivieren."
+
+#. Translators: The title of the message box
+#: addon/globalPlugins/silkThread/settingsPanel.py:193
+msgid "Error"
+msgstr "Fehler"
+
+#: addon/installTasks.py:27
+#, python-brace-format
+msgid ""
+"{names} is installed and active. Only one of it and SilkThread may run: "
+"disable or remove {names} in the add-on store before you restart NVDA."
+msgstr "{names} ist installiert und aktiv. Nur eines davon und SilkThread dürfen laufen: Deaktivieren oder entfernen Sie {names} im Add-on Store, bevor Sie NVDA neu starten."
+
+#. Translators: A choice in the settings panel: another computer connects to this computer.
+#: addon/lib/configuration.py:30
+msgid "Incoming remote sessions (this computer is the remote computer)"
+msgstr "Eingehende Remotesitzungen (dieser Computer ist der Remotecomputer)"
+
+#. Translators: A choice in the settings panel: this computer connects to another computer.
+#: addon/lib/configuration.py:32
+msgid "Outgoing remote sessions (this computer connects to a remote computer)"
+msgstr ""
+"Ausgehende Remotesitzungen (dieser Computer verbindet sich mit einem "
+"Remotecomputer)"
+
+#. Translators: A choice in a combo box in the settings panel for connection notifications.
+#: addon/lib/configuration.py:53
+msgctxt "connection notifications"
+msgid "Off"
+msgstr "Aus"
+
+#. Translators: A choice in a combo box in the settings panel for connection notifications.
+#: addon/lib/configuration.py:55
+msgctxt "connection notifications"
+msgid "Messages"
+msgstr "Nachrichten"
+
+#. Translators: A choice in a combo box in the settings panel for connection notifications.
+#: addon/lib/configuration.py:57
+msgctxt "connection notifications"
+msgid "Sounds"
+msgstr "Töne"
+
+#. Translators: A choice in a combo box in the settings panel for connection notifications.
+#: addon/lib/configuration.py:61
+msgctxt "connection notifications"
+msgid "Both Messages and sounds"
+msgstr "Sowohl Nachrichten als auch Töne"
+
+#: addon/lib/protocol/__init__.py:680
+#, python-brace-format
+msgid ""
+"Remote session refused: {peer} on the remote computer and {own} on this "
+"computer do not work together. Update SilkThread on this computer."
+msgstr "Remotesitzung abgelehnt: {peer} auf dem Remotecomputer und {own} auf diesem Computer passen nicht zusammen. Aktualisieren Sie SilkThread auf diesem Computer."
+
+#: addon/lib/protocol/__init__.py:688
+#, python-brace-format
+msgid ""
+"Remote session refused: {peer} on the remote computer and {own} on this "
+"computer do not work together. Update SilkThread on the remote computer."
+msgstr "Remotesitzung abgelehnt: {peer} auf dem Remotecomputer und {own} auf diesem Computer passen nicht zusammen. Aktualisieren Sie SilkThread auf dem Remotecomputer."
+
+#. Translators: Reported when the add-on on the remote computer is not SilkThread.
+#. {peer} is the name and version of the add-on on the remote computer,
+#. {own} is the name and version of the add-on on this computer.
+#: addon/lib/protocol/__init__.py:698
+#, python-brace-format
+msgid ""
+"Remote session refused: {peer} on the remote computer does not work with "
+"{own} on this computer. Install SilkThread on the remote computer instead."
+msgstr "Remotesitzung abgelehnt: {peer} auf dem Remotecomputer funktioniert nicht mit {own} auf diesem Computer. Installieren Sie stattdessen SilkThread auf dem Remotecomputer."
+
+#. Translators: Name used for the add-on on the remote computer
+#. when it does not announce its name and version.
+#: addon/lib/protocol/__init__.py:693
+msgid "an unknown add-on"
+msgstr "eine unbekannte Erweiterung"
+
+#. Translators: Name for the remote speech synthesizer.
+#: addon/synthDrivers/silkThreadRemote.py:43
+msgid "SilkThread remote speech"
+msgstr "SilkThread-Remote-Sprachausgabe"
+
+#. Translators: The name of a remote synthesizer setting to select the fallback synthesizer.
+#: addon/synthDrivers/silkThreadRemote.py:56
+msgid "&Fallback synthesizer"
+msgstr "Sprachausgabe im &Notfall"

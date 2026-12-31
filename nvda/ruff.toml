@@ -1,0 +1,6 @@
+# NVDA's code style, which the add-on keeps: tabs, camelCase, 110 columns.
+extend = "../pyproject.toml"
+line-length = 110
+target-version = "py313"
+# NVDA installs the translation functions as builtins.
+builtins = ["_", "ngettext", "pgettext", "npgettext"]

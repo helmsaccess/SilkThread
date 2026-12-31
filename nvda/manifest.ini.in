@@ -1,0 +1,11 @@
+name = "silkThread"
+summary = "SilkThread for NVDA"
+description = """Speech and braille of a remote computer on the local one, between NVDA and Orca."""
+author = "Emanuel Helms <emanuel@helmsaccess.de>"
+url = "https://github.com/helmsaccess/SilkThread"
+version = "@VERSION@"
+changelog = """@CHANGELOG@"""
+docFileName = "guide.html"
+minimumNVDAVersion = "2026.3.0"
+lastTestedNVDAVersion = "2026.3.0"
+updateChannel = @CHANNEL@
