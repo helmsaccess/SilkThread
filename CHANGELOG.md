@@ -14,5 +14,7 @@ Will be released as 0.8.0.
   SilkThread's own packages where it has none ready.
 - SilkThread for Orca can reconnect an outgoing session after a network interruption ("Reconnect
   automatically", off by default). Orca says when the connection is interrupted and when it is back.
+- NVDA: speech and braille of a remote session come back by themselves after NVDA's configuration was
+  reverted (NVDA+Ctrl+R).
 - User guide and changelog come with both products, in English and German. NVDA: Help in the add-on
   store and a button on the settings page. Orca: buttons in the list of remote connections.

@@ -17,6 +17,7 @@ import globalPluginHandler
 import gui
 import inputCore
 import keyboardHandler
+import queueHandler
 import synthDriverHandler
 import winUser
 import wx
@@ -146,6 +147,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if configuredOperatingMode & configuration.OperatingMode.SERVER:
 			self.initializeOperatingModeServer()
 		config.post_configProfileSwitch.register(self._handlePostConfigProfileSwitch)
+		config.post_configReset.register(self._handlePostConfigReset)
 		typing.cast(
 			list[type[gui.settingsDialogs.SettingsPanel]],
 			gui.settingsDialogs.NVDASettingsDialog.categoryClasses,
@@ -249,6 +251,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				).remove(
 					settingsPanel.SilkThreadSettingsPanel,
 				)
+				config.post_configReset.unregister(self._handlePostConfigReset)
 				config.post_configProfileSwitch.unregister(
 					self._handlePostConfigProfileSwitch,
 				)
@@ -300,6 +303,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			if oldRdp is not newRdp:
 				self._updateRegistryForRdPipe(newRdp)
 		configuration.updateConfigCache()
+
+	def _handlePostConfigReset(self):
+		# NVDA only now starts speech and braille again, with the synthesizer of the configuration.
+		queueHandler.queueFunction(queueHandler.eventQueue, self._recoverFromConfigReset)
+
+	def _recoverFromConfigReset(self):
+		self._handlePostConfigProfileSwitch()
+		# NVDA looks for the braille display itself.
+		self._triggerBackgroundDetectRescan(rescanBraille=False, force=True)
 
 	def _handleLockStateChanged(self, isNowLocked):
 		self._handlePossibleServerDisconnect()

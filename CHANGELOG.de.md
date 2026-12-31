@@ -15,6 +15,8 @@ Wird als 0.8.0 veröffentlicht.
 - SilkThread für Orca kann eine ausgehende Sitzung nach einer Netzwerkunterbrechung
   wiederverbinden („Automatisch wiederverbinden“, standardmäßig aus). Orca meldet, wenn die
   Verbindung unterbrochen und wenn sie wieder da ist.
+- NVDA: Sprache und Braille einer Remotesitzung kommen von selbst wieder, nachdem die Konfiguration
+  von NVDA zurückgesetzt wurde (NVDA+Strg+R).
 - Benutzerhandbuch und Änderungen liegen beiden Produkten auf Deutsch und Englisch bei. NVDA: Hilfe
   im Store für NVDA-Erweiterungen und eine Schaltfläche auf der Einstellungsseite. Orca:
   Schaltflächen in der Liste der Remoteverbindungen.
