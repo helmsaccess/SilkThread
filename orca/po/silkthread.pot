@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: silkthread\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 13:22+0100\n"
+"POT-Creation-Date: 2026-12-31 15:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -729,6 +729,11 @@ msgid "The speech settings of {program} could not be restored. If Orca does not 
 msgstr ""
 
 #: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "Installed: {parts}"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
 msgid "On this computer:"
 msgstr ""
 
@@ -854,11 +859,20 @@ msgstr ""
 
 #: orca/installer/silkthread_installer/install.py
 #, python-brace-format
-msgid "SilkThread {version} is installed."
+msgid "The Orca extension of SilkThread {version} is installed."
 msgstr ""
 
 #: orca/installer/silkthread_installer/install.py
-msgid "Log out and in again to use SilkThread."
+#, python-brace-format
+msgid "SilkThread {version} is ready with the functions named as available. Log out and in again to use it."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "No function of SilkThread can be used yet; the missing parts are above."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Log out and in again to use what is available."
 msgstr ""
 
 #: orca/installer/silkthread_installer/install.py
@@ -894,7 +908,12 @@ msgid "sudo is not installed. ~/.local/bin/silkthread-setup --check prints the c
 msgstr ""
 
 #: orca/installer/silkthread_installer/packages.py
-msgid "The next steps need administrator rights; sudo may ask for a password."
+#, python-brace-format
+msgid "The installer now installs these packages: {packages}"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "This needs administrator rights, so sudo may ask for a password. Each command is shown before it runs."
 msgstr ""
 
 #: orca/installer/silkthread_installer/packages.py

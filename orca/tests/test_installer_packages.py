@@ -179,6 +179,13 @@ class PackagesTests(unittest.TestCase):
         self.assertFalse(self.add(computer, OUTGOING))
         self.assertEqual(1, len(list(self.work.glob(f"{ADDIN}/packages/*.rpm"))))
 
+    def test_the_packages_are_named_before_the_password(self) -> None:
+        computer = self.computer("leap16.2", brltty="7.0")
+        self.assertEqual(
+            ["freerdp", *computer.missing_tools(), ADDIN, DRIVER],
+            computer.names([OUTGOING], [DRIVER]),
+        )
+
     def test_the_status_of_a_step_counts(self) -> None:
         with (
             mock.patch.object(packages.subprocess, "run") as run,
@@ -189,7 +196,7 @@ class PackagesTests(unittest.TestCase):
             with self.assertRaisesRegex(SetupError, "sudo dnf install xrdp"):
                 packages.as_administrator(["dnf", "install", "xrdp"], str)
             with self.assertRaisesRegex(SetupError, "administrator rights"):
-                packages.authorize(str)
+                packages.authorize(["xrdp"], str)
             run.return_value.returncode = 102
             packages.as_administrator(["zypper", "install", "xrdp"], str, packages.SUSE.done)
 

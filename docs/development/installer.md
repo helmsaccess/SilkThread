@@ -18,6 +18,7 @@ afterwards, without looking for packages.
    A step that fails is named and ends only its function.
 5. Examines the computer again and says what works.
 
+`--check` also names the installed build and the versions of SilkThread's packages.
 Without a terminal, and with `--check`, it only reports and prints the commands with the package
 names, and says that names can have changed. A second run asks only for what is still missing.
 Exit status: 0 done, 1 error, stopped, or something the user chose is still missing, 2 wrong option.

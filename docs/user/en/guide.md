@@ -81,7 +81,7 @@ The installer leaves a copy of itself. With it you can add a function later or r
 | Command | Effect |
 | --- | --- |
 | `~/.local/bin/silkthread-setup` | the same as the installer: asks about what is still missing |
-| … `--check` | only says what works and which commands would add the rest; changes nothing |
+| … `--check` | only says what is installed, with versions, what works and which commands would add the rest; changes nothing |
 | … `--uninstall` | removes SilkThread and restores your speech settings; asks whether to remove its packages too |
 | … `--orca PROGRAM` | also installs SilkThread for an Orca with a program name of its own |
 | … `--help` | all options |

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: silkthread\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 13:22+0100\n"
+"POT-Creation-Date: 2026-12-31 15:14+0100\n"
 "PO-Revision-Date: 2026-12-31 00:00+0000\n"
 "Last-Translator: Emanuel Helms <emanuel@helmsaccess.de>\n"
 "Language-Team: German\n"
@@ -724,6 +724,11 @@ msgid "The speech settings of {program} could not be restored. If Orca does not 
 msgstr "Die Spracheinstellungen von {program} konnten nicht wiederhergestellt werden. Wenn Orca nicht spricht, wählen Sie in den Orca-Einstellungen eine Sprachausgabe."
 
 #: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "Installed: {parts}"
+msgstr "Installiert: {parts}"
+
+#: orca/installer/silkthread_installer/install.py
 msgid "On this computer:"
 msgstr "Auf diesem Computer:"
 
@@ -849,12 +854,21 @@ msgstr "SilkThread {version} kann installiert werden."
 
 #: orca/installer/silkthread_installer/install.py
 #, python-brace-format
-msgid "SilkThread {version} is installed."
-msgstr "SilkThread {version} ist installiert."
+msgid "The Orca extension of SilkThread {version} is installed."
+msgstr "Die Orca-Erweiterung von SilkThread {version} ist installiert."
 
 #: orca/installer/silkthread_installer/install.py
-msgid "Log out and in again to use SilkThread."
-msgstr "Melden Sie sich ab und wieder an, um SilkThread zu verwenden."
+#, python-brace-format
+msgid "SilkThread {version} is ready with the functions named as available. Log out and in again to use it."
+msgstr "SilkThread {version} ist bereit, mit den Funktionen, die als verfügbar genannt sind. Melden Sie sich ab und wieder an, um es zu verwenden."
+
+#: orca/installer/silkthread_installer/install.py
+msgid "No function of SilkThread can be used yet; the missing parts are above."
+msgstr "Noch ist keine Funktion von SilkThread verwendbar; die fehlenden Teile stehen oben."
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Log out and in again to use what is available."
+msgstr "Melden Sie sich ab und wieder an, um zu verwenden, was verfügbar ist."
 
 #: orca/installer/silkthread_installer/install.py
 msgid "Not everything you chose was installed. When the reason named above is solved, run this command:"
@@ -889,8 +903,13 @@ msgid "sudo is not installed. ~/.local/bin/silkthread-setup --check prints the c
 msgstr "sudo ist nicht installiert. ~/.local/bin/silkthread-setup --check gibt die Befehle aus. Führen Sie sie als Administrator aus und danach diesen Installer noch einmal."
 
 #: orca/installer/silkthread_installer/packages.py
-msgid "The next steps need administrator rights; sudo may ask for a password."
-msgstr "Die nächsten Schritte brauchen Administratorrechte; sudo fragt vielleicht nach einem Passwort."
+#, python-brace-format
+msgid "The installer now installs these packages: {packages}"
+msgstr "Diese Pakete werden jetzt installiert: {packages}"
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "This needs administrator rights, so sudo may ask for a password. Each command is shown before it runs."
+msgstr "Das braucht Administratorrechte, deshalb fragt sudo vielleicht nach einem Passwort. Jeder Befehl wird angezeigt, bevor er läuft."
 
 #: orca/installer/silkthread_installer/packages.py
 msgid "sudo gave no administrator rights; the reason is above. No packages were installed."
@@ -1024,3 +1043,5 @@ msgstr "Auch die Pakete {packages} für alle Benutzer entfernen?"
 #: orca/installer/silkthread_installer/packages.py
 msgid "These packages of SilkThread are still installed. This command removes them:"
 msgstr "Diese Pakete von SilkThread sind noch installiert. Dieser Befehl entfernt sie:"
+
+#, python-brace-format

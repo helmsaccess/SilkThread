@@ -84,7 +84,7 @@ reparieren:
 | Befehl | Wirkung |
 | --- | --- |
 | `~/.local/bin/silkthread-setup` | wie der Installer: fragt nach dem, was noch fehlt |
-| … `--check` | sagt nur, was funktioniert und welche Befehle den Rest ergänzen; ändert nichts |
+| … `--check` | sagt nur, was in welcher Version installiert ist, was funktioniert und welche Befehle den Rest ergänzen; ändert nichts |
 | … `--uninstall` | entfernt SilkThread und stellt Ihre Spracheinstellungen wieder her; fragt, ob auch die Pakete entfernt werden sollen |
 | … `--orca PROGRAMM` | installiert SilkThread auch für ein Orca mit eigenem Programmnamen |
 | … `--help` | alle Optionen |

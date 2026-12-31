@@ -136,6 +136,20 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("does not know the package names of Example Linux", said)
         self.assertFalse(self.home.exists())
 
+    def test_the_check_names_what_is_installed(self) -> None:
+        self.installer.write_text("#!/bin/sh\necho SilkThread 0.6.0\n")
+        self.run_installer()
+        distribution = install.Distribution("Leap", packages.SUSE, "leap16.1")
+        with (
+            mock.patch.object(install.Distribution, "read", return_value=distribution),
+            mock.patch.object(
+                packages.Packages, "own", return_value={"silkthread-freerdp": "0.6.0"}
+            ),
+        ):
+            code, said = self.run_installer("--check")
+        self.assertEqual(0, code, said)
+        self.assertIn("Installed: SilkThread 0.6.0, silkthread-freerdp 0.6.0\n", said)
+
     def test_the_exit_status_says_whether_everything_wanted_is_there(self) -> None:
         distribution = install.Distribution("Leap", packages.SUSE, "leap16.1")
         for complete in (True, False):

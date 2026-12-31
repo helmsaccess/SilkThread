@@ -421,6 +421,17 @@ def uninstall(layout: Layout, receipt: Receipt) -> None:
     remove_empty(layout.receipt.parent, modules, modules.parent)
 
 
+def report_versions(layout: Layout, receipt: Receipt | None, packages: Packages | None) -> None:
+    """Names what is installed of SilkThread; the setup program is of the installed version."""
+    found = []
+    if receipt is not None:
+        found.append((output([str(layout.setup), "--version"]) or "SilkThread").strip())
+    if packages is not None:
+        found += [f"{name} {version}" for name, version in packages.own().items()]
+    if found:
+        print(_("Installed: {parts}").format(parts=", ".join(found)))
+
+
 def report_features() -> None:
     """Says which of SilkThread's functions this computer can offer, and why not."""
     print(_("On this computer:"))
@@ -615,13 +626,14 @@ def main(version: str, installer: Path) -> int:
         orcas = [identify(program) for program in programs]
         if arguments.check:
             check_free(layout, orcas, receipt)
+            report_versions(layout, receipt, packages)
             report_features()
             explain(distribution, packages)
             if receipt is None:
                 print("\n" + _("SilkThread {version} can be installed.").format(version=version))
             return 0
         install(layout, orcas, installer)
-        print(_("SilkThread {version} is installed.").format(version=version))
+        print(_("The Orca extension of SilkThread {version} is installed.").format(version=version))
         complete = True
         if packages is not None and interactive:
             complete = set_up(packages)
@@ -630,10 +642,21 @@ def main(version: str, installer: Path) -> int:
         if packages is None or not interactive:
             explain(distribution, packages)
         system = capabilities.System()
-        if len(incomplete(system)) < len(capabilities.features(system)):
-            print("\n" + _("Log out and in again to use SilkThread."))
+        usable = len(incomplete(system)) < len(capabilities.features(system))
         if complete:
+            print()
+            if usable:
+                print(
+                    _(
+                        "SilkThread {version} is ready with the functions named as available. Log "
+                        "out and in again to use it."
+                    ).format(version=version)
+                )
+            else:
+                print(_("No function of SilkThread can be used yet; the missing parts are above."))
             return 0
+        if usable:
+            print("\n" + _("Log out and in again to use what is available."))
         print(
             "\n"
             + _(

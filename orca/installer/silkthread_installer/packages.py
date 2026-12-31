@@ -212,8 +212,8 @@ def output(command: Sequence[str]) -> str | None:
     return result.stdout if result.returncode == 0 else None
 
 
-def authorize(_: Callable[[str], str]) -> None:
-    """Has sudo ask for the password once, before the first step."""
+def authorize(names: Sequence[str], _: Callable[[str], str]) -> None:
+    """Says what follows and has sudo ask for the password once, before the first step."""
     if shutil.which("sudo") is None:
         raise SetupError(
             _(
@@ -221,8 +221,18 @@ def authorize(_: Callable[[str], str]) -> None:
                 "Run them as administrator, then this installer again."
             )
         )
-    print("\n" + _("The next steps need administrator rights; sudo may ask for a password."))
-    sys.stdout.flush()
+    print(
+        "\n"
+        + _("The installer now installs these packages: {packages}").format(
+            packages=", ".join(names)
+        )
+        + "\n"
+        + _(
+            "This needs administrator rights, so sudo may ask for a password. Each command is "
+            "shown before it runs."
+        ),
+        flush=True,
+    )
     # Not "sudo -v": it asks for a password even if the commands themselves need none.
     if subprocess.run(["sudo", "true"], check=False).returncode:
         raise SetupError(
@@ -369,6 +379,13 @@ class Packages:
             commands.append([*self.family.install, *tools])
         return commands
 
+    def names(self, features: Sequence[Feature], outdated: Sequence[str]) -> list[str]:
+        """All packages that adding these functions and updating SilkThread's own ones installs."""
+        parts = [part for feature in features for part in feature.missing]
+        own = [OWN_PACKAGES[part] for part in parts if part in OWN_PACKAGES]
+        tools = self.missing_tools() if any(self.to_build(f) for f in features) else []
+        return list(dict.fromkeys([*self.distribution_packages(parts), *tools, *own, *outdated]))
+
     def add(self, features: Sequence[Feature], look: Callable[[], list[Feature]]) -> bool:
         """Adds what these functions lack, one after the other, and updates SilkThread's packages.
 
@@ -377,7 +394,7 @@ class Packages:
         outdated = [name for name, version in self.own().items() if version != self.version]
         if not features and not outdated:
             return True
-        authorize(self._)
+        authorize(self.names(features, outdated), self._)
         tried: set[str] = set()
         complete = True
         for feature in features:
