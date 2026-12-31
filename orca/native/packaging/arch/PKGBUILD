@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Used by build_packages.py, which sets SILKTHREAD_SOURCE, SILKTHREAD_VERSION and, for
+# silkthread-brltty, BRLTTY_VERSION. Arch's brltty has the driver headers.
+pkgbase=silkthread-native
+pkgname=(silkthread-freerdp)
+if [[ -n $BRLTTY_VERSION ]]; then
+    pkgname+=(silkthread-brltty)
+fi
+pkgver=$SILKTHREAD_VERSION
+pkgrel=1
+arch=(x86_64 aarch64)
+url=https://github.com/helmsaccess/SilkThread
+license=(GPL-2.0-or-later)
+makedepends=(freerdp meson)
+options=(!debug)
+
+build() {
+    meson setup --prefix=/usr --buildtype=plain -Dfreerdp=enabled \
+        -Dbrltty="$([[ -n $BRLTTY_VERSION ]] && echo enabled || echo disabled)" \
+        "$SILKTHREAD_SOURCE" build
+    meson compile -C build
+}
+
+package_silkthread-freerdp() {
+    pkgdesc="FreeRDP add-in that carries SilkThread's speech and braille"
+    depends=(freerdp)
+    install -Dm755 build/libsilkthread-client.so -t "$pkgdir/usr/lib/freerdp3"
+    install -Dm644 "$SILKTHREAD_SOURCE/LICENSE" -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+package_silkthread-brltty() {
+    pkgdesc="BRLTTY driver for the braille display of a SilkThread session"
+    depends=("brltty=$BRLTTY_VERSION")
+    install -Dm755 build/libbrlttybst.so -t "$pkgdir/usr/lib/brltty"
+    install -Dm644 "$SILKTHREAD_SOURCE/LICENSE" -t "$pkgdir/usr/share/licenses/$pkgname"
+}

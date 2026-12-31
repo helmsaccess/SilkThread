@@ -1,0 +1,25 @@
+Source: silkthread-native
+Section: misc
+Priority: optional
+Maintainer: Emanuel Helms <emanuel@helmsaccess.de>
+Build-Depends: debhelper-compat (= 13), freerdp3-dev, libwinpr3-dev, meson (>= 1.1.0), pkgconf, tcl <!pkg.silkthread-native.nobrltty>, zlib1g-dev
+Standards-Version: 4.7.2
+Homepage: https://github.com/helmsaccess/SilkThread
+Rules-Requires-Root: no
+
+Package: silkthread-freerdp
+Architecture: any
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: FreeRDP add-in that carries SilkThread's speech and braille
+ Channel add-in for FreeRDP 3 (xfreerdp3 /dvc:silkthread). It passes the speech
+ and braille of a remote computer to SilkThread for Orca, which is installed
+ separately. Without a running SilkThread session it refuses the channels.
+
+Package: silkthread-brltty
+Build-Profiles: <!pkg.silkthread-native.nobrltty>
+Architecture: any
+Depends: ${brltty:Depends}, ${misc:Depends}, ${shlibs:Depends}
+Description: BRLTTY driver for the braille display of a SilkThread session
+ Braille driver "st" for BRLTTY. In a remote desktop session it stands for the
+ braille display of the connected computer. SilkThread for Orca, which is
+ installed separately, starts BRLTTY with it for the session's user only.

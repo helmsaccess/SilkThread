@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+# build_packages.py puts the source of the installed BRLTTY into brltty-source/ and sets BRLTTY_VERSION,
+# or sets the build profile that leaves silkthread-brltty out.
+
+%:
+	dh $@
+
+ifneq ($(BRLTTY_VERSION),)
+override_dh_auto_configure:
+	cd brltty-source && ./configure --quiet --disable-api --disable-x \
+		--disable-gpm --disable-speech-support --disable-i18n
+	dh_auto_configure -- -Dfreerdp=enabled -Dbrltty=enabled \
+		-Dbrltty_source=$(CURDIR)/brltty-source -Dbrltty_driver_dir=/usr/lib/brltty
+
+override_dh_gencontrol:
+	dh_gencontrol -- '-Vbrltty:Depends=brltty (>= $(BRLTTY_VERSION)), brltty (<< $(BRLTTY_VERSION).~)'
+else
+override_dh_auto_configure:
+	dh_auto_configure -- -Dfreerdp=enabled -Dbrltty=disabled
+endif

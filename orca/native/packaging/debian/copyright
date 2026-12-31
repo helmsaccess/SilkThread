@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: SilkThread
+Source: https://github.com/helmsaccess/SilkThread
+
+Files: *
+Copyright: 2026 Emanuel Helms <emanuel@helmsaccess.de>
+License: GPL-2+
+ On Debian systems the text of the GNU General Public License version 2 is in
+ /usr/share/common-licenses/GPL-2.

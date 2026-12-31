@@ -1,0 +1,5 @@
+option('freerdp', type: 'feature', value: 'auto', description: 'channel add-in for FreeRDP 3')
+option('freerdp_plugin_dir', type: 'string', value: '', description: 'default: plugindir of freerdp3.pc')
+option('brltty', type: 'feature', value: 'auto', description: 'braille driver for BRLTTY')
+option('brltty_source', type: 'string', value: '', description: 'configured source of the installed BRLTTY')
+option('brltty_driver_dir', type: 'string', value: '', description: 'default: drivers_directory of brltty.pc, else libdir/brltty')
