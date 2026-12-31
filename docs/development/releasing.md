@@ -151,9 +151,9 @@ Every step from 3 on needs the maintainer's explicit approval. The files of a re
 4. Show the maintainer the text from `python3 tools/release_notes.py`.
 5. The checks on GitHub are green for the commit. Tag it `vX.Y.Z` and push the tag.
 6. The release workflow refuses a tag that does not fit `VERSION`, the changelogs or `main`, runs
-   checks and build again and publishes the five files with the title `SilkThread X.Y.Z`. Versions
-   below 1.0.0 are marked as pre-release and not as latest.
-7. Check on GitHub: the tag's commit, title, pre-release mark, text, the five names; download
+   checks and build again and publishes the five files with the title `SilkThread X.Y.Z`, marked
+   as latest.
+7. Check on GitHub: the tag's commit, title, text, the five names; download
    the files and compare `SHA256SUMS`.
 8. `VERSION` becomes the next odd line with `-dev.1`, such as `0.9.0-dev.1`.
 

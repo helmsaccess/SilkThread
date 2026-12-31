@@ -30,13 +30,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=${GITHUB_REF_NAME#v}
-          case "$version" in
-          0.*) flags="--prerelease --latest=false" ;;
-          *) flags=--latest ;;
-          esac
           python tools/release_notes.py > notes.md
           gh release create "$GITHUB_REF_NAME" \
             "dist/SilkThread-NVDA-$version.nvda-addon" "dist/SilkThread-Orca-$version.run" \
             "dist/SilkThread-documentation-$version.zip" "dist/SilkThread-native-$version.tar.gz" \
             dist/SHA256SUMS \
-            --verify-tag --title "SilkThread $version" --notes-file notes.md $flags
+            --verify-tag --title "SilkThread $version" --notes-file notes.md --latest
