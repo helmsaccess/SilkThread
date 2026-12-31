@@ -1,0 +1,271 @@
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import os
+import queue
+import threading
+import time
+import unittest
+
+from _backend.silkthread.engine import Engine
+from _backend.silkthread.host_speech import request
+from _backend.silkthread.module import Module
+from _backend.silkthread.runtime import GlobalValues
+from _backend.silkthread.utterance import Part
+from _backend.silkthread_core.speech_messages import Output
+from _backend.silkthread_core.wire import encode
+
+HELLO = encode("protocol_version", version=5, channel="SILKTHREAD-SPEECH", software="NVDA test 1")
+NO_VOICES = Output((), (), frozenset())
+
+
+def text(value):
+    return request("SPEAK", [Part(text=value)], {}, NO_VOICES, GlobalValues())
+
+
+class CleanupSpeechPeer:
+    def __init__(self):
+        self.incoming = queue.Queue()
+        self.sent = []
+        self.trace = []
+        self.closed = threading.Event()
+
+    def read(self, timeout):
+        try:
+            data = self.incoming.get(timeout=timeout)
+        except queue.Empty:
+            return None
+        lines = (json.loads(line) for line in data.splitlines() if line.startswith(b"{"))
+        if any(message["type"] == "done" for message in lines):
+            self.trace.append("ack")
+        return data
+
+    def write(self, data):
+        message = json.loads(data)
+        self.sent.append(message)
+        if message["type"] == "cancel":
+            self.trace.append("cancel")
+            spoken = [item for item in self.sent if item["type"] == "speak"][-1]
+            self.incoming.put(encode("done", utterance=spoken["utterance"], reason="cancelled"))
+
+    def close(self):
+        self.trace.append("close")
+        self.closed.set()
+
+    def negotiate(self):
+        self.incoming.put(HELLO + encode("output", languages=[], voices=[], features=[]))
+
+
+class StubEngine:
+    def __init__(self):
+        self.started = False
+        self.closed = False
+
+    def start(self):
+        self.started = True
+
+    def close(self):
+        self.closed = True
+
+
+class SpeechCleanupTests(unittest.TestCase):
+    def wait(self, predicate):
+        deadline = time.monotonic() + 2
+        while not predicate():
+            if time.monotonic() >= deadline:
+                self.fail("Speech cleanup/reconnect deadline exceeded")
+            time.sleep(0.005)
+
+    def broken_output(self):
+        reader, writer = os.pipe()
+        os.close(reader)
+        target = os.fdopen(writer, "w", encoding="utf-8")
+
+        def close():
+            try:
+                target.close()
+            except BrokenPipeError:
+                pass
+
+        self.addCleanup(close)
+        return target
+
+    def test_a_former_product_gets_the_hello_on_its_channel_and_then_rests(self):
+        # Its client accepts only its own channel and starts with its own version.
+        opened = []
+        former = CleanupSpeechPeer()
+        former.incoming.put(
+            b"\x11"
+            + encode(
+                "protocol_version", version=4, channel="NVDA-SPEECH", software="Orca Remote 0.6.3"
+            )
+        )
+
+        def refused():
+            opened.append("speech")
+            raise OSError("no such channel at the client")
+
+        def open_former():
+            opened.append("former")
+            return former
+
+        engine = Engine(refused, lambda _event: None, former=open_former)
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            engine.start()
+            try:
+                self.assertTrue(former.closed.wait(3))
+                self.wait(lambda: len(opened) >= 4)
+            finally:
+                engine.close()
+        self.assertEqual(["speech", "former", "speech", "speech"], opened[:4])
+        self.assertEqual(["protocol_version"], [message["type"] for message in former.sent])
+        self.assertEqual("SILKTHREAD-SPEECH", former.sent[0]["channel"])
+        self.assertIn("Orca Remote 0.6.3", errors.getvalue())
+
+    def test_initial_module_reply_broken_pipe_closes_started_engine(self):
+        engine = StubEngine()
+        module = Module(io.StringIO("INIT\n"), self.broken_output(), lambda callback: engine)
+        with self.assertRaises(BrokenPipeError):
+            module.run()
+        self.assertTrue(engine.started)
+        self.assertTrue(engine.closed)
+
+    def test_broken_terminal_output_preserves_cancel_and_channel_close(self):
+        peer = CleanupSpeechPeer()
+        module = Module(io.StringIO(), self.broken_output(), lambda callback: StubEngine())
+        attempted = []
+
+        def emit(value):
+            attempted.append(value)
+            module.emit(value)
+
+        engine = Engine(lambda: peer, emit)
+        engine.ready.set()
+        self.assertTrue(engine.speak(text("fixed interrupted request")))
+        engine._send(peer)
+        engine.last_peer_message = time.monotonic()
+        original_read = peer.read
+        first_read = True
+
+        def shutdown_read(timeout):
+            nonlocal first_read
+            if first_read:
+                first_read = False
+                engine.stopping.set()
+                return None
+            return original_read(timeout)
+
+        peer.read = shutdown_read
+        # Normal shutdown goes directly into finally with active speech. A
+        # disconnect exception would retire it earlier and miss this regression.
+        # A dead output sink remains an error; cleanup must not invent delivery
+        # or start retrying the failed BEGIN/STOP on another connection.
+        with self.assertRaises(BrokenPipeError):
+            engine._run()
+        self.assertEqual(["701 BEGIN"], attempted)
+        self.assertFalse(engine.ready.is_set())
+        self.assertIsNone(engine.open)
+        self.assertEqual(["cancel", "close"], peer.trace)
+        engine._disconnect()
+        self.assertEqual(["701 BEGIN"], attempted)
+
+    def test_optional_status_error_does_not_duplicate_terminal_or_reuse_negotiation(self):
+        # Defensive callback-contract coverage: production RuntimeStatus.publish
+        # already absorbs its own filesystem OSErrors.
+        first, second = CleanupSpeechPeer(), CleanupSpeechPeer()
+        peers = queue.Queue()
+        peers.put(first)
+        peers.put(second)
+        events = []
+        snapshots = []
+        armed = False
+
+        def status(ready, _output):
+            nonlocal armed
+            if not ready and armed:
+                armed = False
+                raise OSError("controlled optional callback failure")
+
+        def factory():
+            snapshots.append(
+                (
+                    engine.ready.is_set(),
+                    engine.peer,
+                    engine.output,
+                    engine.open,
+                    engine.unanswered,
+                )
+            )
+            return peers.get_nowait()
+
+        engine = Engine(factory, events.append, status=status)
+        first.negotiate()
+        engine.start()
+        try:
+            self.assertTrue(engine.ready.wait(2))
+            self.assertTrue(engine.speak(text("fixed first request")))
+            self.wait(lambda: any(msg["type"] == "speak" for msg in first.sent))
+            old_id = engine.last_utterance
+            armed = True
+            first.incoming.put(b"\x13")
+            self.assertTrue(first.closed.wait(2))
+            # rd_pipe reported the client gone: CANCEL is still queued, its ack is not awaited.
+            self.assertEqual(["cancel", "close"], first.trace)
+            self.assertEqual(["701 BEGIN", "703 STOP"], events)
+            self.wait(lambda: len(snapshots) == 2)
+            self.assertEqual((False, None, None, None, None), snapshots[1])
+            self.assertFalse(engine.speak(text("must not enter before negotiation")))
+            # Old callbacks cannot complete a request after reconnect.
+            second.negotiate()
+            second.incoming.put(encode("done", utterance=old_id, reason="end"))
+            self.assertTrue(engine.ready.wait(2))
+            self.assertTrue(engine.speak(text("fixed replacement request")))
+            self.wait(lambda: any(msg["type"] == "speak" for msg in second.sent))
+            current_id = engine.last_utterance
+            self.assertNotEqual(old_id, current_id)
+            second.incoming.put(
+                encode("done", utterance=old_id, reason="cancelled")
+                + encode("done", utterance=current_id, reason="end")
+            )
+            self.wait(lambda: "702 END" in events)
+            self.assertEqual(["701 BEGIN", "703 STOP", "701 BEGIN", "702 END"], events)
+        finally:
+            engine.close()
+        self.assertFalse(engine.thread.is_alive())
+        self.assertTrue(second.closed.is_set())
+
+    def abandon(self, failure):
+        peer = CleanupSpeechPeer()
+        engine = Engine(lambda: peer, lambda _event: None)
+        peer.negotiate()
+        engine.start()
+        try:
+            self.assertTrue(engine.ready.wait(2))
+            self.assertTrue(engine.speak(text("fixed abandoned request")))
+            self.wait(lambda: any(msg["type"] == "speak" for msg in peer.sent))
+            if callable(failure):
+                peer.read = failure
+            else:
+                peer.incoming.put(failure)
+            self.assertTrue(peer.closed.wait(2))
+            return list(peer.trace)
+        finally:
+            engine.close()
+
+    def test_cancel_ack_is_awaited_unless_the_peer_is_known_to_be_gone(self):
+        def lost(timeout):
+            raise ConnectionError("controlled end of stream")
+
+        for name, failure, trace in (
+            ("protocol error", b'{"type":"unsupported"}\n', ["cancel", "ack", "close"]),
+            ("rd_pipe XOFF", b"\x13", ["cancel", "close"]),
+            ("end of stream", lost, ["cancel", "close"]),
+        ):
+            with self.subTest(cause=name):
+                self.assertEqual(trace, self.abandon(failure))
+
+
+if __name__ == "__main__":
+    unittest.main()

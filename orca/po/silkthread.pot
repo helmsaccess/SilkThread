@@ -1,0 +1,1031 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the silkthread package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: silkthread\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 13:22+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: orca/extension/silkthread/__init__.py
+msgid "Speech and braille of a remote computer on the local one, in both directions."
+msgstr ""
+
+#: orca/extension/silkthread/__init__.py
+msgid "User guide and changelog: open the list of remote connections with Orca+Control+R. It has a button for each."
+msgstr ""
+
+#: orca/extension/silkthread/_backend/capabilities.py
+msgid "Speech Dispatcher 0.12 or later"
+msgstr ""
+
+#: orca/extension/silkthread/_backend/capabilities.py
+msgid "xrdp (libxrdpapi)"
+msgstr ""
+
+#: orca/extension/silkthread/_backend/capabilities.py
+msgid "BRLTTY"
+msgstr ""
+
+#: orca/extension/silkthread/_backend/capabilities.py
+msgid "the Python bindings of BrlAPI"
+msgstr ""
+
+#: orca/extension/silkthread/_backend/capabilities.py
+msgid "BRLTTY's AT-SPI2 driver"
+msgstr ""
+
+#: orca/extension/silkthread/_backend/capabilities.py
+msgid "SilkThread's braille driver (package silkthread-brltty)"
+msgstr ""
+
+#: orca/extension/silkthread/_backend/capabilities.py
+msgid "FreeRDP 3 (xfreerdp)"
+msgstr ""
+
+#: orca/extension/silkthread/_backend/capabilities.py
+msgid "SilkThread's add-in for FreeRDP (package silkthread-freerdp)"
+msgstr ""
+
+#: orca/extension/silkthread/_backend/capabilities.py
+msgid "Speech in incoming sessions (from another computer to this one)"
+msgstr ""
+
+#: orca/extension/silkthread/_backend/capabilities.py
+msgid "Braille in incoming sessions (from another computer to this one)"
+msgstr ""
+
+#: orca/extension/silkthread/_backend/capabilities.py
+msgid "Outgoing sessions (from this computer to another)"
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+#, python-brace-format
+msgid "Braille in incoming sessions is not possible yet. Missing: {parts}. Run ~/.local/bin/silkthread-setup in a terminal to install it."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+#, python-brace-format
+msgid "Incoming sessions: speech and braille go to the screen reader of the computer that connects to this one by remote desktop. It needs SilkThread {version}, for NVDA or for Orca."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Use the speech of the connected computer automatically"
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Use the braille display of the connected computer automatically"
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Announce connection changes"
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Use the speech of the connected computer"
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Return to local speech"
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Turn the braille display of the connected computer on or off"
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Report speech and braille of the connected computer"
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "The global voice set of this computer is not used in the session."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Languages with their own voice set now sound different."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Speech of the connected computer is in use."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Using local speech."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Braille display of the connected computer connected."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Braille display of the connected computer disconnected."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "The connected computer is not ready to speak. Local speech remains active."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Could not switch to local speech. Check Orca speech settings."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Braille display of the connected computer turned on."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Braille display of the connected computer turned off."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+#, python-brace-format
+msgid "Rate: {offset} compared with the connected computer."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+#, python-brace-format
+msgid "Pitch: {offset} compared with the connected computer."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+#, python-brace-format
+msgid "Intonation: {offset} compared with the connected computer."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+#, python-brace-format
+msgid "Volume: {offset} compared with the connected computer."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+#, python-brace-format
+msgid "plus {number}"
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+#, python-brace-format
+msgid "minus {number}"
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+#, python-brace-format
+msgid "The voice set {language} contains a voice for another language."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Speech: connected computer."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Speech: local."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Speech status unavailable."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Local braille could not be restored yet. Retrying."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Braille is turned off in Orca."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+#, python-brace-format
+msgid "Braille: connected computer, {cells} cells."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "The braille display of the connected computer is turned off."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "The braille display of the connected computer could not be used. Check the installation."
+msgstr ""
+
+#: orca/extension/silkthread/incoming.py
+msgid "Waiting for the braille display of the connected computer."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "picture visible"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "picture off"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Outgoing sessions need a newer development state of Orca 52: this one leaves the sleep mode in the session window. Incoming sessions are not affected."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Open the list of remote connections"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Leave the remote session"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Switch the remote session between full screen and a window, or its picture on and off"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Report the state of the remote session"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "End the remote session"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+#, python-brace-format
+msgid "Outgoing sessions: open the list of remote connections with Orca+Control+R, or the key set for it in the SilkThread group of the key bindings. The remote computer needs SilkThread {version}, for NVDA or for Orca."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "FreeRDP and SilkThread's add-in for FreeRDP are installed."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "_Picture quality of remote sessions"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Full"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Lowest"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "No picture (Linux only)"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+#, python-brace-format
+msgid "{key} ends it."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+#, python-brace-format
+msgid "Remote session {title}"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+#, python-brace-format
+msgid "Remote session {title}."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Remote session."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+#, python-brace-format
+msgid "{key} leaves it."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+#: orca/src/silkthread/connection_dialog.py
+#: orca/src/silkthread/session_errors.py
+msgid "The remote session could not be started."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+#, python-brace-format
+msgid "Remote session {title} closed."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Remote session closed."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+#, python-brace-format
+msgid "Remote session {title} has ended."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py orca/src/silkthread/session_errors.py
+msgid "The remote session has ended."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "No remote session is open."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "speech connected"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "no speech from the remote computer"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "braille connected"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "no braille"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "Remote connections"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "Connections"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "Name"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "Computer"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "User"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "_Connect"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "_Add"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "_Edit"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "_Delete"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "User _guide"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "C_hangelog"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "C_lose"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+#, python-brace-format
+msgid "No program opens this page: {path}"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+#, python-format
+msgid "Delete the connection \"%s\"?"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "The connections could not be saved."
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "The certificate of this computer is not confirmed yet. Choose Edit, then Check certificate."
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "Password"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "_Cancel"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "_OK"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+#, python-format
+msgid "_Password for %s"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "Edit connection"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "Add connection"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "_Name"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "Co_mputer"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "_Port"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "_User"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "_Domain"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "_Start in a window"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "Pass_word"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "_Remember password"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "Certificate _fingerprint"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+msgid "Check cer_tificate"
+msgstr ""
+
+#: orca/src/silkthread/connection_dialog.py
+#, python-format
+msgid "Accept this certificate fingerprint for %s?"
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "Picture hidden"
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The name must have 1 to 64 printable characters and no slash."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The computer must be a host name or an IP address."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The port must be between 1 and 65535."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The user must not contain spaces, colons or slashes."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The domain must not contain spaces, colons or slashes."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The certificate fingerprint has an invalid format."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "A connection with this name exists already."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The computer did not answer like a remote desktop server."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The computer does not offer an encrypted connection."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The computer refused the connection."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The computer sent an unexpected answer."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The computer closed the connection."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The computer cannot be reached."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The computer presented no certificate."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The password could not be stored."
+msgstr ""
+
+#: orca/src/silkthread/connections.py
+msgid "The password must not contain a line break."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The remote computer refused the logon. Check the user name and password."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The remote computer needs a user name and password for the logon."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The remote computer denied access to this account. Ask its administrator."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The account on the remote computer has expired. Ask its administrator."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The password for the remote computer has expired. Change it, then connect again."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The account on the remote computer is locked. Ask its administrator."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The account on the remote computer is disabled. Ask its administrator."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "This account may not connect to the remote computer. Ask its administrator."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The name of the remote computer was not found. Check the computer name."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The remote computer cannot be reached. Check the network and that the computer is running."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The logon server of the remote computer's domain cannot be reached."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "No secure connection to the remote computer could be established."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The certificate of the remote computer does not match the saved one. Check the certificate in the connection."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The connection to the remote computer failed."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The remote computer refused the connection. Another user may be logged on there."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The connection to the remote computer was lost."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The remote computer ended the session."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The session was logged off or disconnected on the remote computer."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "An administrator logged the session off on the remote computer."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "Another connection took over the session on the remote computer."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The remote computer ended the session because it was idle for too long."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The remote computer ended the session because its time limit elapsed."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "FreeRDP is not installed on this computer. Run ~/.local/bin/silkthread-setup in a terminal to install it."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "SilkThread's add-in for FreeRDP is not installed on this computer. Run ~/.local/bin/silkthread-setup in a terminal to install it."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "FreeRDP cannot load the SilkThread add-in. Update the packages freerdp and silkthread-freerdp together."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "A remote session is already open. End it before starting another one."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+#, python-brace-format
+msgid "The remote computer has {peer}, which does not work with {own} on this computer. Update SilkThread there."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+#, python-brace-format
+msgid "The remote computer has {peer}, which does not work with {own} on this computer. Update SilkThread on this computer."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+#, python-brace-format
+msgid "The remote computer has {peer}, which does not work with SilkThread. Install {own} there instead."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The remote computer sent no speech. The logon there did not finish, no screen reader is running, or SilkThread is not installed there."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+#, python-brace-format
+msgid "The remote computer sends no speech yet. Without speech the session ends in {seconds} seconds."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "The session keys of Orca do not work in this session. To leave it, press and release the right Control key, then press Alt+Tab."
+msgstr ""
+
+#: orca/src/silkthread/session_errors.py
+msgid "an unknown add-on"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "https://github.com/helmsaccess/SilkThread/blob/main/docs/user/en/guide.md#orca-52"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "How to get Orca {version}: {address}"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "SilkThread needs Orca {version} or later; {program} is not installed."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "SilkThread needs Orca {version} or later. {program} is: {found}"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "{program} does not say where it keeps its settings."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "Orca Remote is installed in {path}. SilkThread replaces it, and only one of them can be used. Remove Orca Remote first: run its installer, orca-remote-….run, with --uninstall."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "{path} exists and was not installed by this installer. Remove it first."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "{program} did not approve the extension: {reason}"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "The speech settings of {program} could not be restored. If Orca does not speak, choose a speech synthesizer in its preferences."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "On this computer:"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "{function}: unavailable, missing: {parts}"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "{function}: available"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "{function}: not possible here."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "{function} needs more packages."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "This includes xrdp, which lets other computers connect to this one by remote desktop."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "On this system xrdp is switched on as soon as it is installed and then listens on port 3389. This command switches it off:"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Install them now?"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "xrdp is switched on. This command switches it off:"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "xrdp is not switched on. This command switches it on:"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "What is available works without the missing parts."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "This installer does not know the package names of {distribution}. Install the missing programs with its package manager. SilkThread's own two parts are built from source with a C compiler, meson, pkg-config and the development files of FreeRDP 3 and BRLTTY:"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Details are in the file README.md there."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Run this installer in a terminal without options: it asks which functions you want, installs what they need and, where necessary, builds SilkThread's own two packages."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "For what is possible on {distribution} these are the commands:"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Package names can have changed since this version of SilkThread. If one is not found, search for it with the package manager."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "Installs SilkThread {version} for Orca, for the current user. In a terminal it then asks which functions you want and installs the packages they need; commands that need administrator rights are shown and run with sudo."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Exit status: 0 if everything asked for was done, 1 after an error or if you stopped it, 2 for a wrong option."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "only say whether SilkThread can be installed and what works here"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "remove SilkThread again"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "PROGRAM"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "also install for this Orca, for example a build with a name of its own; may be given several times"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "DIRECTORY"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "only unpack this installer, with the source of the native parts"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Run this as the user who works with Orca, not as root."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "SilkThread is not installed for this user."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "SilkThread was removed. Log out and in again."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Packages of the distribution, such as xrdp and brltty, and their services stay as they are."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "SilkThread {version} can be installed."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+#, python-brace-format
+msgid "SilkThread {version} is installed."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Log out and in again to use SilkThread."
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Not everything you chose was installed. When the reason named above is solved, run this command:"
+msgstr ""
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Stopped."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "Update the system, so that BRLTTY and its source fit together."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "This system has no package of xrdp, so other computers cannot connect to it. Connecting from this computer to others works."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "Meson and the development files are in the repository CRB. If it is off, switch it on first: sudo dnf config-manager --set-enabled crb"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "These commands make the package manager provide the source:"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "Arch Linux has xrdp only in the AUR. Build and install the AUR packages xrdp and xorgxrdp, then run this installer again."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "sudo is not installed. ~/.local/bin/silkthread-setup --check prints the commands. Run them as administrator, then this installer again."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "The next steps need administrator rights; sudo may ask for a password."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "sudo gave no administrator rights; the reason is above. No packages were installed."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "This command runs with administrator rights:"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "This step failed; the reason is above: {command}"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "y"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "n"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "[{yes}/{no}, Enter means {no}]"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "The Speech Dispatcher of this system is older than 0.12."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "The package lists of this system do not have: {packages}. If the lists are not up to date, run this command, then this installer again:"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "Packages: {packages}"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "{packages} is built on this computer."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "Packages for building: {packages}"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "Still missing: {parts}"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "silkthread-freerdp replaces the package {package} of Orca Remote."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "SilkThread's package is not signed; the package manager may point that out."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "The installer has no ready-made {package} that fits this system, so it builds one here."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "This needs a compiler and other tools."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "These packages are needed for building and are not installed: {packages}."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "Building; this takes a minute or two."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "Building failed. The reason is at the end of {log}."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "The driver for BRLTTY needs the source of BRLTTY {version}."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "The package manager does not provide this source at present."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "This installer has no checksum for BRLTTY {version} and does not use unchecked source."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "Fetching and checking {address}; this can take some minutes."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "{address} could not be fetched: {reason}"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "Try again later, or let the package manager provide the source."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "{address} is not the file this installer knows; it was deleted."
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "the download is incomplete"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+#, python-brace-format
+msgid "Remove the packages {packages} for all users too?"
+msgstr ""
+
+#: orca/installer/silkthread_installer/packages.py
+msgid "These packages of SilkThread are still installed. This command removes them:"
+msgstr ""
