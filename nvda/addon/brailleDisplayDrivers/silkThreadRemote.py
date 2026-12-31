@@ -50,6 +50,11 @@ class RemoteBrailleDisplayDriver(driver.RemoteDriver, nvdaCompat.BrailleDisplayD
 		modifierGesturesFunc = typing.cast(classmethod, super()._getModifierGestures).__func__
 		return modifierGesturesFunc(self, model)  # ty: ignore[invalid-argument-type]
 
+	def __repr__(self):
+		# NVDA's names the number of cells. A log message must not ask the client for it,
+		# least of all when the client is gone.
+		return f"{type(self).__name__}({self.name!r})"
+
 	def _handleRemoteDisconnect(self):
 		log.info("Remote braille client disconnected")
 		self._connected = False

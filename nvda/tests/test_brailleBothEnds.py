@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
 from lib import nvdaCompat, protocol
 
@@ -98,9 +99,36 @@ class BrailleBothEndsTests(BothEndsTestCase):
 		# NVDA clears the display it ends, then the driver forgets the values of its client.
 		self.driver.display([0] * self.driver.numCells)
 		self.driver._attributeValueProcessor.clearCache()
+		# As NVDA does before each turn of its main thread.
+		self.driver.invalidateCache()
+		self.ends.sent()
 		self.ends.run()
 		self.assertEqual(self.ends.initialDisplays, 1)
-		self.assertEqual(self.ends.channel.writes, [])
+		self.assertNotIn("server", dict(self.ends.sent()))
+
+	def test_an_update_waits_while_nvda_opens_the_display_again(self):
+		# NVDA finds the display a second time and starts the same instance again.
+		self.ends.handler._handleDisplayDimensionChanges()
+		self.ends._exchange()
+		self.driver.terminate()
+
+		def portsOnceTheMainThreadRan(driver, port):
+			driver.invalidateCache()
+			while self.ends.mainThread:
+				self.ends.mainThread.pop(0)()
+			yield None, None, port, None
+
+		closed = self.ends.channel
+		self.ends.sent()
+		with patch.object(type(self.driver), "_getTryPorts", portsOnceTheMainThreadRan):
+			self.driver.__init__()
+		self.assertEqual(closed.writes, [])
+		self.assertEqual(self.ends.initialDisplays, 1)
+		# The hello comes first on the new channel, and nothing was asked for.
+		self.ends._exchange()
+		self.assertEqual(
+			[message["type"] for end, message in self.ends.sent() if end == "server"], ["protocol_version"]
+		)
 
 	def test_without_permission_no_setting_of_the_display_is_offered(self):
 		self.assertEqual(self.driver.supportedSettings, [])

@@ -69,6 +69,9 @@ class RemoteDriver(protocol.RemoteProtocolHandler, driverHandler.Driver):
 	def __init__(self, port="auto"):
 		super().__init__()
 		self._connected = False
+		# NVDA starts a braille display that it finds once more as the same instance. The
+		# hello of the new connection must wait for its channel, not go to the closed one.
+		vars(self).pop("_dev", None)
 		self._knownSettings: set[str] = set()
 		for _portType, _portId, port, _portInfo in self._getTryPorts(port):  # noqa: B020
 			self._markPreRequestedAttributesPending()

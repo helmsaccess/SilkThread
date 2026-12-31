@@ -14,8 +14,10 @@ import importlib
 import json
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 import inputCore
+import queueHandler as nvdaQueueHandler
 from autoSettingsUtils.driverSetting import BooleanDriverSetting
 from extensionPoints import Action, Decider
 from lib import configuration, nvdaCompat, protocol
@@ -50,6 +52,9 @@ class NvdaBrailleDriver:
 	"""What the remote braille display inherits from NVDA's own driver classes, as far as it is used."""
 
 	name = "silkThreadRemote"
+
+	def __repr__(self):
+		return f"{self.__class__.__name__}({self.name!r}, numCells={self.numCells!r})"
 
 	def isSupported(self, settingId: str) -> bool:
 		return any(setting.id == settingId for setting in self.supportedSettings)
@@ -172,7 +177,15 @@ class BrailleEnds:
 			skip=frozenset({"registerAutomaticDetection", "_getModifierGestures"}),
 		)
 
+		def queueFunction(_queue, func, *args, **kwargs):
+			self.mainThread.append(lambda: func(*args, **kwargs))
+
 		class Driver(driverType):
+			def _queueFunctionOnMainThread(self, func, *args, **kwargs):
+				# The add-on's own, whose log messages name the driver.
+				with patch.object(nvdaQueueHandler, "queueFunction", queueFunction):
+					protocol.RemoteProtocolHandler._queueFunctionOnMainThread(self, func, *args, **kwargs)
+
 			def _disconnectOnProtocolError(self):
 				self.disconnects += 1
 				super()._disconnectOnProtocolError()
