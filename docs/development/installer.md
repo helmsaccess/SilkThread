@@ -13,8 +13,9 @@ afterwards, without looking for packages.
    `/run/user/<uid>/bus`, also after `su`, and `dbus-run-session` only if the user has none. A
    desktop session with a private bus somewhere else is not found from outside: run the installer
    inside it. Since some builds of Orca 52 report success
-   without having saved it, a new process then compares the saved approval. If it is missing, the
-   former state is restored and the installer returns 1.
+   without having saved it, a new process then compares the saved approval, with the settings and
+   schemas of that Orca. If it is missing, the former files and their approval are restored and the
+   installer returns 1.
 2. Copies itself to `~/.local/bin/silkthread-setup`. SilkThread's settings page and error messages
    name this command for everything that has to be added or repaired later.
 3. Examines the computer (`_backend/capabilities.py`). For each of the three functions that lacks

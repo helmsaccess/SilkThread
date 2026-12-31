@@ -382,17 +382,27 @@ for found in extension_loader.get_loader().discover_user_extensions(sys.argv[2])
 """
 
 
-def approve(orca: Orca, extensions: Path) -> None:
-    result = subprocess.run(
-        with_session_bus([orca.program, "--approve-extension", NAME]),
+def ask_orca(program: str, option: str) -> subprocess.CompletedProcess[str]:
+    """Lets Orca approve or revoke the extension in its own settings."""
+    return subprocess.run(
+        with_session_bus([program, option, NAME]),
         capture_output=True,
         text=True,
         timeout=60,
         check=False,
     )
+
+
+def approve(orca: Orca, extensions: Path) -> None:
+    result = ask_orca(orca.program, "--approve-extension")
+    environment = dict(os.environ)
+    if orca.schema_directory is not None:
+        # Its start script does this too; without its schemas Orca sees no settings.
+        environment["GSETTINGS_SCHEMA_DIR"] = orca.schema_directory
     # Orca can report success although the approval was not saved; only a new process sees that.
     stored = subprocess.run(
         [orca.interpreter, "-I", "-c", _APPROVED, orca.modules, str(extensions), NAME],
+        env=environment,
         capture_output=True,
         timeout=60,
         check=False,
@@ -415,9 +425,16 @@ def install(layout: Layout, orcas: Sequence[Orca], installer: Path) -> None:
     receipt = read_receipt(layout)
     check_free(layout, orcas, receipt)
     targets = [layout.extensions(orca.directory) / NAME for orca in orcas]
-    with replaced(targets, PAYLOAD / NAME):
-        for orca in orcas:
-            approve(orca, layout.extensions(orca.directory))
+    try:
+        with replaced(targets, PAYLOAD / NAME):
+            for orca in orcas:
+                approve(orca, layout.extensions(orca.directory))
+    except BaseException:
+        # The former files are back; the approval, which is for their content, has to follow.
+        for orca, target in zip(orcas, targets, strict=True):
+            former = target.exists()
+            ask_orca(orca.program, "--approve-extension" if former else "--revoke-extension")
+        raise
     write_file(
         layout.starter,
         f"#!{sys.executable}\nimport sys\n"
@@ -463,12 +480,7 @@ def uninstall(layout: Layout, receipt: Receipt) -> None:
                     ).format(program=program)
                 )
             # Fails for an extension whose approval the user has revoked already.
-            subprocess.run(
-                with_session_bus([program, "--revoke-extension", NAME]),
-                capture_output=True,
-                timeout=60,
-                check=False,
-            )
+            ask_orca(program, "--revoke-extension")
         shutil.rmtree(layout.extensions(directory) / NAME, ignore_errors=True)
         remove_empty(layout.extensions(directory))
     layout.starter.unlink(missing_ok=True)

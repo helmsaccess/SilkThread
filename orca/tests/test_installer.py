@@ -40,19 +40,25 @@ else:
 """
 
 LOADER = """
+import os
 from pathlib import Path
 from types import SimpleNamespace
+from orca import orca_platform
 
 def get_loader():
     return SimpleNamespace(discover_user_extensions=discover)
 
 def discover(directory):
+    # An Orca with settings of its own finds them only with its schemas.
+    datadir = getattr(orca_platform, "datadir", None)
+    schemas = os.environ.get("GSETTINGS_SCHEMA_DIR")
+    readable = schemas == (datadir and f"{datadir}/glib-2.0/schemas")
     approved = Path(__file__).parents[1] / "approved"
     return [
         SimpleNamespace(
             filename=path.name,
             file_hash="1",
-            approved_hash="1" if approved.exists() else None,
+            approved_hash="1" if readable and approved.exists() else None,
         )
         for path in Path(directory).iterdir()
     ]
@@ -238,6 +244,10 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(1, code)
         self.assertIn("orca did not approve the extension", said)
         self.assertEqual(before, self.installed())
+        # The approval follows the files.
+        self.assertEqual(
+            ["orca --approve-extension silkthread"] * 3, self.log.read_text().splitlines()
+        )
 
     def test_an_approval_that_was_not_saved_is_an_error(self) -> None:
         self.add_orca("orca", saves=False)
@@ -245,6 +255,10 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(1, code)
         self.assertIn("Run this installer again in a terminal there.", said)
         self.assertEqual(set(), self.installed())
+        self.assertEqual(
+            ["orca --approve-extension silkthread", "orca --revoke-extension silkthread"],
+            self.log.read_text().splitlines(),
+        )
 
     def test_orca_gets_a_session_bus_where_there_is_none(self) -> None:
         runner = self.root / "bin/dbus-run-session"
