@@ -39,7 +39,7 @@ None of these distributions has Orca 52 yet (31 December 2026: Leap, Tumbleweed 
 51.2, Fedora 50.3). The ready-made packages have to move to the openSUSE releases that do.
 
 A project in the Open Build Service could rebuild the packages on each update of BRLTTY and offer
-a signed repository. It needs an account and somebody who watches it, so it is not part of 0.7.
+a signed repository. It needs an account and somebody who watches it, so it is not part of 0.8.0.
 
 ## Building
 

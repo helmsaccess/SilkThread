@@ -48,7 +48,9 @@ git keeps them. Users get only `docs/user` and the changelogs, as web pages that
 ## Versions and changelog
 
 Read [releasing.md](docs/development/releasing.md) before touching `VERSION`, a file name or a
-changelog; do not invent a form. In short: the version is only in `VERSION`; a change that users
+changelog; do not invent a form. In short: the version is only in `VERSION`; an odd second number
+(0.7, 0.9) is a development version, always with `-dev.N` and never released, an even one (0.8,
+0.10) a release; the first release is 0.8.0; a change that users
 notice has an entry under "Unreleased" in `CHANGELOG.md` and `CHANGELOG.de.md` in the same commit;
 files to pass on come from `python3 tools/build.py` on a clean commit.
 

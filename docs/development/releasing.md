@@ -9,14 +9,21 @@ The rules for versions, file names, the changelog and releases. The build and
 
 | Channel | `VERSION` | `updateChannel` in NVDA's manifest | Meaning |
 | --- | --- | --- | --- |
-| Development | `X.Y.Z-dev.N` | `dev` | build `N` on the way to `X.Y.Z` |
-| Release | `X.Y.Z` | `None` | exists only in the commit that is tagged `vX.Y.Z` |
+| Development | `X.Y.Z-dev.N`, `Y` odd | `dev` | build `N` on the way to the release `X.(Y+1).0` |
+| Release | `X.Y.Z`, `Y` even | `None` | exists only in the commit that is tagged `vX.Y.Z` |
 
+- An odd `Y` (0.7, 0.9, 0.11) is a development line: always with `-dev.N`, never released, never
+  tagged. An even `Y` (0.8, 0.10) is a release line: never with `-dev.N` (both enforced).
+- The first release is 0.8.0. The order is `0.7.0-dev.1`, `0.7.0-dev.2`, …, `0.8.0`,
+  `0.9.0-dev.1`, …, `0.10.0`.
+- A correction such as `0.8.1` has no development version of its own. How it is built and tested
+  is the maintainer's decision when the first one is needed.
 - The maintainer decides `X.Y.Z`, the change to a release and every tag.
-- A new branch starts with `-dev.1`. Raise `N` in the commit that makes another build for
+- A development line starts with `-dev.1`. Raise `N` in the commit that makes another build for
   somebody to install; unchanged sources keep it. Package managers order builds by `N`, so a
   build with the same `N` and another commit may count as older.
-- After a release, `VERSION` becomes the next `X.Y.Z-dev.1` that the maintainer names.
+- After a release, `VERSION` becomes the next odd line with `-dev.1`: after `0.8.0` it is
+  `0.9.0-dev.1`.
 - The build adds the commit: `X.Y.Z-dev.N+<commit>`, the first eight digits. This is the **build
   version** below. It tells any two builds apart.
 - `tools/build.py` refuses a checkout with uncommitted or untracked files (enforced). The
@@ -28,30 +35,29 @@ There are no beta versions or release candidates: NVDA's add-on template knows o
 
 ## Names
 
-Example: version 0.7.0, development build 2 of commit `1a2b3c4d`.
+Example: release 0.8.0, and development build 2 of 0.7.0 from commit `1a2b3c4d`.
 
 | What | Release | Development build | Value from |
 | --- | --- | --- | --- |
-| NVDA add-on, file | `SilkThread-NVDA-0.7.0.nvda-addon` | `SilkThread-NVDA-0.7.0-dev.2+1a2b3c4d.nvda-addon` | build version |
-| NVDA add-on, `version` in `manifest.ini` | `0.7.0` | `0.7.0` | `X.Y.Z` |
+| NVDA add-on, file | `SilkThread-NVDA-0.8.0.nvda-addon` | `SilkThread-NVDA-0.7.0-dev.2+1a2b3c4d.nvda-addon` | build version |
+| NVDA add-on, `version` in `manifest.ini` | `0.8.0` | `0.7.0` | `X.Y.Z` |
 | NVDA add-on, `updateChannel` in `manifest.ini` | `None` | `dev` | channel |
-| NVDA add-on, settings page, log at start, diagnostics report | `0.7.0` | `0.7.0-dev.2+1a2b3c4d` | build version |
-| Installer for Orca, file | `SilkThread-Orca-0.7.0.run` | `SilkThread-Orca-0.7.0-dev.2+1a2b3c4d.run` | build version |
-| `silkthread-setup --version` | `SilkThread 0.7.0` | `SilkThread 0.7.0-dev.2+1a2b3c4d` | build version |
-| Orca extension, `VERSION` in Orca's list of extensions | `0.7.0` | `0.7.0-dev.2+1a2b3c4d` | build version |
-| Source of the native parts, file and directory in it | `SilkThread-native-0.7.0.tar.gz` | `SilkThread-native-0.7.0-dev.2+1a2b3c4d.tar.gz` | build version |
-| Documentation, file and directory in it | `SilkThread-documentation-0.7.0.zip` | `SilkThread-documentation-0.7.0-dev.2+1a2b3c4d.zip` | build version |
-| User guide and changelog, title and first line | `0.7.0` | `0.7.0-dev.2+1a2b3c4d` | build version |
-| RPM (`silkthread-freerdp`, `silkthread-brltty`) | `silkthread-freerdp-0.7.0-1.leap16.1.x86_64.rpm` | `silkthread-freerdp-0.7.0~dev.2+1a2b3c4d-1.leap16.1.x86_64.rpm` | build version, `-` as `~` |
-| deb | `silkthread-freerdp_0.7.0-1~local_amd64.deb` | `silkthread-freerdp_0.7.0~dev.2+1a2b3c4d-1~local_amd64.deb` | as RPM |
-| Arch package | `silkthread-freerdp-0.7.0-1-x86_64.pkg.tar.zst` | `silkthread-freerdp-0.7.0~dev.2+1a2b3c4d-1-x86_64.pkg.tar.zst` | as RPM |
-| Text a side names itself with to the other | `SilkThread NVDA 0.7.0` | `SilkThread NVDA 0.7.0-dev.2+1a2b3c4d` | build version |
-| Git tag, title of the release | `v0.7.0`, `SilkThread 0.7.0` | none | `VERSION` |
+| NVDA add-on, settings page, log at start, diagnostics report | `0.8.0` | `0.7.0-dev.2+1a2b3c4d` | build version |
+| Installer for Orca, file | `SilkThread-Orca-0.8.0.run` | `SilkThread-Orca-0.7.0-dev.2+1a2b3c4d.run` | build version |
+| `silkthread-setup --version` | `SilkThread 0.8.0` | `SilkThread 0.7.0-dev.2+1a2b3c4d` | build version |
+| Orca extension, `VERSION` in Orca's list of extensions | `0.8.0` | `0.7.0-dev.2+1a2b3c4d` | build version |
+| Source of the native parts, file and directory in it | `SilkThread-native-0.8.0.tar.gz` | `SilkThread-native-0.7.0-dev.2+1a2b3c4d.tar.gz` | build version |
+| Documentation, file and directory in it | `SilkThread-documentation-0.8.0.zip` | `SilkThread-documentation-0.7.0-dev.2+1a2b3c4d.zip` | build version |
+| User guide and changelog, title and first line | `0.8.0` | `0.7.0-dev.2+1a2b3c4d` | build version |
+| RPM (`silkthread-freerdp`, `silkthread-brltty`) | `silkthread-freerdp-0.8.0-1.leap16.1.x86_64.rpm` | `silkthread-freerdp-0.7.0~dev.2+1a2b3c4d-1.leap16.1.x86_64.rpm` | build version, `-` as `~` |
+| deb | `silkthread-freerdp_0.8.0-1~local_amd64.deb` | `silkthread-freerdp_0.7.0~dev.2+1a2b3c4d-1~local_amd64.deb` | as RPM |
+| Arch package | `silkthread-freerdp-0.8.0-1-x86_64.pkg.tar.zst` | `silkthread-freerdp-0.7.0~dev.2+1a2b3c4d-1-x86_64.pkg.tar.zst` | as RPM |
+| Text a side names itself with to the other | `SilkThread NVDA 0.8.0` | `SilkThread NVDA 0.7.0-dev.2+1a2b3c4d` | build version |
+| Git tag, title of the release | `v0.8.0`, `SilkThread 0.8.0` | none | `VERSION` |
 
 The part after the release number `1` is the distribution: `leap16.1` and `tumbleweed` for the
-packages in the installer, `local` for those it builds on the user's computer. In RPM and dpkg
-`~` sorts before the release, so 0.7.0 replaces its development builds. pacman does not know
-`~`; it installs the file it is given either way.
+packages in the installer, `local` for those it builds on the user's computer. 0.8.0 is higher than
+every build of 0.7.0, so a release replaces the development builds before it.
 
 ### Why NVDA's manifest has no build
 
@@ -75,8 +81,9 @@ guide of `nvaccess/addon-datastore`; `_validate/validate.py` of
 
 `0.7.0-dev.2+1a2b3c4d` would therefore load, but NVDA could no longer compare it with a version in
 the store (`addonStore/models/status.py`: "unknown"). The plain number fits every rule and the
-file name, the settings page and the log name the build. Consequence: over an installed 0.7.0
-NVDA says "appears to be already installed" for each development build; answer yes.
+file name, the settings page and the log name the build. Its odd second number says that it is a
+development version. Consequence: over an installed development build NVDA says "appears to be
+already installed" for the next one of the same line; answer yes.
 
 ## Documents for users
 
@@ -135,8 +142,10 @@ Every step from 3 on needs the maintainer's explicit approval. The files of a re
 
 1. On a branch: the [matrix](testing.md#the-matrix-before-a-release) has passed with files of one
    development build; what was not tested is written down.
-2. In one commit: `VERSION` is `X.Y.Z`; the changelogs have the section `X.Y.Z` with the date; the
-   state in the README and the tested systems are right. The commit is merged into `main`.
+2. In one commit: `VERSION` goes from `X.Y.Z-dev.N` with the odd `Y` to the next even one
+   without `-dev.N`, such as from `0.7.0-dev.5` to `0.8.0`; the changelogs have the section of the
+   release with the date, without the note which version it will be; the state in the README and in
+   the user guides and the tested systems are right. The commit is merged into `main`.
 3. From a clean `main`: `python3 tools/check.py` passes without skipped parts,
    `python3 tools/build.py` builds the five files. Install both products from them once.
 4. Show the maintainer the text from `python3 tools/release_notes.py`.
@@ -146,6 +155,6 @@ Every step from 3 on needs the maintainer's explicit approval. The files of a re
    below 1.0.0 are marked as pre-release and not as latest.
 7. Check on GitHub: the tag's commit, title, pre-release mark, text, the five names; download
    the files and compare `SHA256SUMS`.
-8. `VERSION` becomes the next `-dev.1`.
+8. `VERSION` becomes the next odd line with `-dev.1`, such as `0.9.0-dev.1`.
 
 A published tag or file is never replaced; a mistake is corrected with a new version.

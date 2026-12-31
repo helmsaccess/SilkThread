@@ -23,6 +23,7 @@ from buildlib import (
     CORE,
     artifact_version,
     changes,
+    checked_version,
     digest,
     git,
     product_version,
@@ -103,7 +104,7 @@ class BuildTests(unittest.TestCase):
 
     def test_package_versions_sort_before_the_release(self) -> None:
         self.assertEqual("0.7.0~dev.2+1a2b3c4d", package_version("0.7.0-dev.2+1a2b3c4d"))
-        self.assertEqual("0.7.0", package_version("0.7.0"))
+        self.assertEqual("0.8.0", package_version("0.8.0"))
 
     def test_nvda_addon(self) -> None:
         first = build_nvda(self.directory / "a", self.directory / "work-a")
@@ -164,9 +165,19 @@ class BuildTests(unittest.TestCase):
             commit = git("rev-parse", "--short=8", "HEAD")
             self.assertEqual("dev", update_channel())
             self.assertRegex(artifact_version(), rf"^0\.7\.0-dev\.2\+{commit}(\.dirty)?$")
-        with mock.patch("buildlib.read_version", return_value="0.7.0"):
-            self.assertEqual("0.7.0", artifact_version())
+        with mock.patch("buildlib.read_version", return_value="0.8.0"):
+            self.assertEqual("0.8.0", artifact_version())
             self.assertEqual("None", update_channel())
+
+    def test_development_versions_are_odd_and_releases_even(self) -> None:
+        for version in ("0.7.0-dev.1", "0.8.0", "0.9.0-dev.12", "0.10.0", "1.0.0"):
+            self.assertEqual(version, checked_version(version))
+        for version in ("0.8.0-dev.1", "0.10.0-dev.1"):
+            with self.assertRaisesRegex(ValueError, "odd second number"):
+                checked_version(version)
+        for version in ("0.7.0", "0.11.0", "1.1.0"):
+            with self.assertRaisesRegex(ValueError, "even second number"):
+                checked_version(version)
 
     def test_release_needs_its_own_changelog_section(self) -> None:
         self.assertEqual([], changelog_problems())
@@ -176,8 +187,8 @@ class BuildTests(unittest.TestCase):
             self.assertTrue(changelog_problems())
 
     def test_release_tag(self) -> None:
-        self.assertIsNone(tag_problem("v0.7.0", "0.7.0"))
-        self.assertIsNotNone(tag_problem("v0.7.1", "0.7.0"))
+        self.assertIsNone(tag_problem("v0.8.0", "0.8.0"))
+        self.assertIsNotNone(tag_problem("v0.8.1", "0.8.0"))
         self.assertIsNotNone(tag_problem("v0.7.0-dev.1", "0.7.0-dev.1"))
 
 

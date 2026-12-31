@@ -46,8 +46,13 @@ def main(arguments: list[str]) -> int:
     if len(arguments) > 1:
         print("usage: check_release.py [TAG]", file=sys.stderr)
         return 2
+    try:
+        version = read_version()
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
     found = changelog_problems()
-    problem = tag_problem(arguments[0], read_version()) if arguments else None
+    problem = tag_problem(arguments[0], version) if arguments else None
     if problem:
         found.append(problem)
     for text in found:

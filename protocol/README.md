@@ -45,7 +45,7 @@ is a distance from the local value.
 The first message of each side is
 
 ```json
-{"type": "protocol_version", "version": 5, "channel": "SILKTHREAD-SPEECH", "software": "SilkThread NVDA 0.7.0"}
+{"type": "protocol_version", "version": 5, "channel": "SILKTHREAD-SPEECH", "software": "SilkThread NVDA 0.8.0"}
 ```
 
 - The client sends it when its channel is connected, the server after each `0x11`.

@@ -5,6 +5,8 @@ What users notice, by version; the rules are in
 
 ## Unreleased
 
+Will be released as 0.8.0.
+
 - First version of SilkThread. It replaces RDAccess, RD Access Orca Mod and Orca Remote, whose
   settings are not taken over. Remove or disable them first.
 - SilkThread for Orca is one extension for both directions. Its installer is one `.run` file for

@@ -1,6 +1,7 @@
 # SilkThread – Benutzerhandbuch
 
-> **Entwurf.** SilkThread 0.7 ist noch nicht veröffentlicht.
+> **Entwurf.** SilkThread ist noch nicht veröffentlicht. 0.7 ist die Entwicklungsversion; die erste
+> Veröffentlichung wird 0.8.0.
 
 SilkThread verbindet die Bildschirmleser NVDA und Orca über Remotedesktop. Sprache und
 Braille der Remotesitzung kommen über den Bildschirmleser des Computers, vor dem Sie

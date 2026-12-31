@@ -27,7 +27,7 @@ WITHOUT_BRLTTY = "pkg.silkthread-native.nobrltty"
 
 
 def package_version(version: str) -> str:
-    """``0.7.0-dev.1+1a2b3c4d`` sorts before ``0.7.0`` with a tilde."""
+    """``-`` separates the package release, so ``0.7.0-dev.1`` is written ``0.7.0~dev.1``."""
     return version.replace("-", "~")
 
 

@@ -13,8 +13,9 @@ computer they sit at, with NVDA on Windows and Orca on Linux, in every direction
 The screen reader in the remote session sends speech as text and braille as cells over
 the remote desktop connection itself; no additional network connection is needed.
 
-> **State:** version 0.7.0 is in preparation; there is no release yet. First
-> sessions between real computers work; the full series of tests is still to be done.
+> **State:** there is no release yet. 0.7 is the development version; the first
+> release will be 0.8.0. First sessions between real computers work; the full series of tests is
+> still to be done.
 
 ## Requirements
 

@@ -15,18 +15,28 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "core/silkthread_core"
-_VERSION = re.compile(r"((?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2})(-dev\.[1-9]\d*)?")
+_VERSION = re.compile(r"(?:0|[1-9]\d*)\.(0|[1-9]\d*)\.(?:0|[1-9]\d*)(-dev\.[1-9]\d*)?")
 _PLACEHOLDER = 'VERSION = "0.0.0"'
 # Language -> changelog and the heading of what is not released yet.
 CHANGELOGS = {"en": ("CHANGELOG.md", "Unreleased"), "de": ("CHANGELOG.de.md", "Unveröffentlicht")}
 
 
-def read_version() -> str:
-    """The content of ``VERSION``: ``X.Y.Z-dev.N``, or ``X.Y.Z`` for a release."""
-    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    if not _VERSION.fullmatch(version):
+def checked_version(version: str) -> str:
+    """``X.Y.Z-dev.N`` with an odd Y, or ``X.Y.Z`` with an even Y for a release."""
+    match = _VERSION.fullmatch(version)
+    if match is None:
         raise ValueError(f"VERSION is not of the form X.Y.Z or X.Y.Z-dev.N: {version!r}")
+    odd = int(match[1]) % 2 == 1
+    if match[2] and not odd:
+        raise ValueError(f"VERSION {version}: a development version has an odd second number")
+    if not match[2] and odd:
+        raise ValueError(f"VERSION {version}: a release has an even second number")
     return version
+
+
+def read_version() -> str:
+    """The content of ``VERSION``."""
+    return checked_version((ROOT / "VERSION").read_text(encoding="utf-8").strip())
 
 
 def product_version() -> str:
