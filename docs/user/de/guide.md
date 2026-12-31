@@ -222,7 +222,7 @@ In den Orca-Einstellungen bei den Erweiterungen, auf einer Seite:
   verbundenen Computers automatisch verwenden; seine Braillezeile automatisch verwenden;
   Verbindungsänderungen ansagen.
 - **Ausgehende Sitzungen** (dieser Computer verbindet sich): was zum Öffnen von Sitzungen
-  fehlt, und die Bildqualität.
+  fehlt, die Bildqualität und ob automatisch wiederverbunden wird.
 
 Die Tasten stehen in Orcas Tastenbefehlen unter SilkThread. Für eingehende Sitzungen gibt es
 dort auch Befehle, um die Sprachausgabe des verbundenen Computers zu verwenden, seine
@@ -252,6 +252,23 @@ und NVDA verstummte; er sendet das Bild wie bei „Niedrigste“. In beiden Fäl
 Ihrem Computer nichts vom entfernten Bildschirm zu sehen, auch nicht in
 Bildschirmfotos. Umschalt+Alt+Eingabe blendet es für die laufende Sitzung ein und aus.
 Der Remotecomputer selbst zeigt seinen Bildschirm weiter an.
+
+#### Wiederverbinden nach einer Unterbrechung
+
+Mit *Automatisch wiederverbinden* (standardmäßig aus) übersteht eine Sitzung von diesem
+Computer aus eine Unterbrechung des Netzwerks; das gilt ab der nächsten Sitzung. Der andere
+Computer braucht keine Einstellung. Ohne die Option endet die Sitzung, wenn die Verbindung
+verloren geht.
+
+- Orca sagt etwa zehn Sekunden nach dem Ausfall des Netzwerks „Verbindung zum
+  Remotecomputer unterbrochen, wird wiederhergestellt.“ und „Verbindung zum Remotecomputer
+  wiederhergestellt.“, sobald die Sprache der Sitzung wieder da ist. Was Sie dazwischen
+  tippen, geht verloren.
+- Die Tasten zum Verlassen und Beenden der Sitzung und für ihren Zustand funktionieren
+  währenddessen.
+- Nach fünf Minuten ohne Erfolg endet die Sitzung.
+
+Wurde der Remotecomputer neu gestartet, erhalten Sie dort eine neue Sitzung.
 
 ## Fehlerbehebung
 

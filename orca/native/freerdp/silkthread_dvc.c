@@ -9,6 +9,9 @@
  * is connected and XOFF (0x13) when it goes away.  The data itself is passed
  * through unchanged; the protocol is validated by the client process.
  *
+ * With +auto-reconnect it also answers FreeRDP's question whether to try again
+ * and logs what the session host has to know, see retry().
+ *
  * Load with: xfreerdp /dvc:silkthread ...
  */
 #ifndef _GNU_SOURCE
@@ -29,6 +32,7 @@
 
 #include <winpr/stream.h>
 #include <freerdp/dvc.h>
+#include <freerdp/freerdp.h>
 #include <freerdp/channels/log.h>
 
 #define TAG CHANNELS_TAG("silkthread.client")
@@ -37,6 +41,7 @@
 #define MSG_XOFF 0x13
 #define READ_CHUNK 65536
 #define SEND_TIMEOUT_SECONDS 2
+#define RETRY_MILLISECONDS 5000
 
 struct channel_spec {
   const char *name;
@@ -51,6 +56,9 @@ static const struct channel_spec CHANNELS[] = {
     {"NVDA-SPEECH", "client-speech.sock"},
 };
 #define CHANNEL_COUNT (sizeof(CHANNELS) / sizeof(CHANNELS[0]))
+
+/* Set from the loss of a connection until the next one. */
+static int reconnecting;
 
 typedef struct {
   IWTSVirtualChannelCallback iface;
@@ -274,6 +282,21 @@ static UINT plugin_terminated(IWTSPlugin *iface) {
   return CHANNEL_RC_OK;
 }
 
+/* FreeRDP asks before every attempt to reconnect and waits the returned time after a
+ * failed one.  xfreerdp's own answer opens a window, which takes the keyboard focus from
+ * the session and with it the session keys.  The session host reads the log, tells the
+ * user, and ends xfreerdp when it has taken too long. */
+static SSIZE_T retry(freerdp *instance, const char *what, size_t current, void *argument) {
+  (void)instance;
+  (void)what;
+  (void)current;
+  (void)argument;
+  reconnecting = 1;
+  WLog_WARN(TAG, "connection lost, reconnecting");
+  return RETRY_MILLISECONDS;
+}
+
+/* Runs for every connection, also after a reconnect. */
 FREERDP_ENTRY_POINT(UINT VCAPITYPE DVCPluginEntry(IDRDYNVC_ENTRY_POINTS *entry_points)) {
   BridgePlugin *plugin;
   UINT status;
@@ -285,7 +308,14 @@ FREERDP_ENTRY_POINT(UINT VCAPITYPE DVCPluginEntry(IDRDYNVC_ENTRY_POINTS *entry_p
   plugin->iface.Initialize = plugin_initialize;
   plugin->iface.Terminated = plugin_terminated;
   status = entry_points->RegisterPlugin(entry_points, ADDIN_NAME, &plugin->iface);
-  if (status != CHANNEL_RC_OK)
+  if (status != CHANNEL_RC_OK) {
     free(plugin);
-  return status;
+    return status;
+  }
+  entry_points->GetRdpContext(entry_points)->instance->RetryDialog = retry;
+  if (reconnecting) {
+    reconnecting = 0;
+    WLog_WARN(TAG, "connected again");
+  }
+  return CHANNEL_RC_OK;
 }

@@ -10,8 +10,9 @@ cc = meson.get_compiler('c')
 link_args = cc.get_supported_link_arguments('-Wl,-z,relro', '-Wl,-z,now', '-Wl,-z,noexecstack')
 
 # FreeRDP 3 names its plug-in directory in freerdp3.pc.
-freerdp = dependency('freerdp3', required: get_option('freerdp'))
-winpr = dependency('winpr3', required: get_option('freerdp'))
+# As system headers: they use declarations of their own that they mark as deprecated.
+freerdp = dependency('freerdp3', required: get_option('freerdp'), include_type: 'system')
+winpr = dependency('winpr3', required: get_option('freerdp'), include_type: 'system')
 if freerdp.found() and winpr.found()
   freerdp_directory = get_option('freerdp_plugin_dir')
   if freerdp_directory == ''

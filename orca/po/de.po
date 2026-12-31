@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: silkthread\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 16:45+0100\n"
+"POT-Creation-Date: 2026-12-31 21:00+0100\n"
 "PO-Revision-Date: 2026-12-31 00:00+0000\n"
 "Last-Translator: Emanuel Helms <emanuel@helmsaccess.de>\n"
 "Language-Team: German\n"
@@ -272,6 +272,10 @@ msgid "No picture (Linux only)"
 msgstr "Kein Bild (nur Linux)"
 
 #: orca/extension/silkthread/outgoing.py
+msgid "_Reconnect automatically"
+msgstr "_Automatisch wiederverbinden"
+
+#: orca/extension/silkthread/outgoing.py
 #, python-brace-format
 msgid "{key} ends it."
 msgstr "{key} beendet sie."
@@ -294,6 +298,14 @@ msgstr "Remotesitzung."
 #, python-brace-format
 msgid "{key} leaves it."
 msgstr "{key} verlässt sie."
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Connection to the remote computer interrupted, reconnecting."
+msgstr "Verbindung zum Remotecomputer unterbrochen, wird wiederhergestellt."
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Connected to the remote computer again."
+msgstr "Verbindung zum Remotecomputer wiederhergestellt."
 
 #: orca/extension/silkthread/outgoing.py
 #: orca/src/silkthread/connection_dialog.py
@@ -322,6 +334,10 @@ msgstr "Die Remotesitzung wurde beendet."
 #: orca/extension/silkthread/outgoing.py
 msgid "No remote session is open."
 msgstr "Es ist keine Remotesitzung geöffnet."
+
+#: orca/extension/silkthread/outgoing.py
+msgid "connection interrupted, reconnecting"
+msgstr "Verbindung unterbrochen, wird wiederhergestellt"
 
 #: orca/extension/silkthread/outgoing.py
 msgid "speech connected"

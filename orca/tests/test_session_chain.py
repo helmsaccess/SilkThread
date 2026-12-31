@@ -96,6 +96,16 @@ FIRST = {
     "caps_peer": hello(5, "SilkThread Orca 0.7.0") + b'{"type": "caps_lock", "on": false}\n',
     "caps_on": hello(5, "SilkThread Orca 0.7.0") + b'{"type": "caps_lock", "on": true}\n',
 }
+add_in = "[10:21:34:123] [4242:4243] [WARN][com.freerdp.channels.silkthread.client] - "
+
+
+def lose_connection():
+    # What xfreerdp and the add-in log with +auto-reconnect.
+    sys.stderr.write(head + "[get_next_addrinfo]: ERRCONNECT_CONNECT_FAILED [0x00020006]\n")
+    sys.stderr.write(add_in + "[retry]: connection lost, reconnecting\n")
+    sys.stderr.flush()
+
+
 first = next((data for name, data in FIRST.items() if name in mode), None)
 while True:
     if first is None:
@@ -105,8 +115,18 @@ while True:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
             channel.connect(path)
             channel.sendall(first)
-            while channel.recv(65536):
-                pass
+            if "reconnects" in mode:
+                mode.remove("reconnects")
+                time.sleep(2)
+            else:
+                while channel.recv(65536):
+                    pass
+        if "lost" in mode:
+            mode.remove("lost")
+            lose_connection()
+            time.sleep(2)
+            sys.stderr.write(add_in + "[DVCPluginEntry]: connected again\n")
+            sys.stderr.flush()
     except OSError:
         pass
     # The remote side asks for a refused channel again.
@@ -439,6 +459,29 @@ class SessionChainTests(unittest.TestCase):
         with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sender:
             sender.sendto(b"end", str(self.files / "session-control.sock"))
         self.assert_ended(None, closed=True)
+
+    def test_a_session_goes_on_after_a_reconnect(self):
+        self.start("linux_peer,reconnects,lost", options=("--no-picture", "Bild ausgeblendet"))
+        _wait(lambda: self.minimized_mark() == "Iconic", 10, "the request")
+        _wait(lambda: self.state().reconnecting, 10, "reconnecting")
+        self.assertFalse(self.state().speech)
+        _wait(lambda: self.state().speech and not self.state().reconnecting, 10, "connected")
+        # xfreerdp passes on changes only.
+        _wait(lambda: self.minimized_mark() == "Normal", 5, "the request withdrawn")
+        _wait(lambda: self.minimized_mark() == "Iconic", 5, "the request again")
+        os.kill(int(self.fake_pid.read_text()), signal.SIGKILL)
+        assert self.host is not None
+        self.host.wait(15)
+        # Not the failure from the interruption.
+        self.assertEqual("session_ended", self.state().error)
+
+    def test_the_end_command_ends_a_session_that_reconnects(self):
+        # xfreerdp does not end on the signal then.
+        self.start("linux_peer,reconnects,lost,stubborn")
+        _wait(lambda: self.state().reconnecting, 10, "reconnecting")
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sender:
+            sender.sendto(b"end", str(self.files / "session-control.sock"))
+        self.assert_ended(None, closed=True, seconds=3)
 
     def minimized_mark(self) -> str:
         """The state xfreerdp sees on its own window, inside the session window."""

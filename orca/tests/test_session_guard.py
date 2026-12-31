@@ -8,7 +8,14 @@ from _backend.silkthread.session_guard import Decision, SpeechGuard
 
 
 def guard() -> SpeechGuard:
-    return SpeechGuard(100.0, desktop_seconds=60, warn_seconds=30, end_seconds=60, settle_seconds=3)
+    return SpeechGuard(
+        100.0,
+        desktop_seconds=60,
+        warn_seconds=30,
+        end_seconds=60,
+        settle_seconds=3,
+        reconnect_seconds=300,
+    )
 
 
 class RefusalTests(unittest.TestCase):
@@ -106,6 +113,43 @@ class SilenceTests(unittest.TestCase):
         watch.desktop_appeared(159)
         self.assertIsNone(watch.check(170, False))
         self.assertEqual(Decision(notice="no_remote_speech"), watch.check(189, False))
+
+
+class ReconnectTests(unittest.TestCase):
+    """xfreerdp connects again after the connection was lost."""
+
+    def lost(self) -> SpeechGuard:
+        watch = guard()
+        watch.desktop_appeared(105)
+        watch.check(110, True)
+        watch.connection_lost(1000)
+        return watch
+
+    def test_the_speech_of_the_new_connection_ends_the_interruption(self):
+        watch = self.lost()
+        self.assertTrue(watch.reconnecting)
+        # What is left of the old connection does not count.
+        self.assertIsNone(watch.check(1001, True))
+        self.assertTrue(watch.reconnecting)
+        watch.desktop_appeared(1040)
+        self.assertIsNone(watch.check(1041, False))
+        self.assertTrue(watch.reconnecting)
+        self.assertIsNone(watch.check(1042, True))
+        self.assertFalse(watch.reconnecting)
+
+    def test_a_new_connection_without_speech_ends_like_a_new_session(self):
+        watch = self.lost()
+        watch.desktop_appeared(1290)
+        self.assertIsNone(watch.check(1319, False))
+        self.assertEqual(Decision(notice="no_remote_speech"), watch.check(1320, False))
+        self.assertEqual(Decision(end="silent_session"), watch.check(1350, False))
+
+    def test_the_session_ends_when_no_attempt_succeeds_in_time(self):
+        watch = self.lost()
+        for now in range(1005, 1300, 5):
+            watch.connection_lost(now)
+            self.assertIsNone(watch.check(now, False))
+        self.assertEqual(Decision(end="connection_lost"), watch.check(1300, False))
 
 
 if __name__ == "__main__":

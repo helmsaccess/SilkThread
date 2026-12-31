@@ -171,6 +171,16 @@ class ArgumentsTest(unittest.TestCase):
                 self.assertEqual(quality == "none", connections.PICTURE_HIDDEN in command)
         self.assertEqual(plain, connections.xfreerdp_arguments(conn))
 
+    def test_xfreerdp_reconnects_only_when_asked_to(self) -> None:
+        conn = Connection("n", "h", user="u")
+        added = ["+auto-reconnect", "/auto-reconnect-max-retries:0"]
+        plain = connections.xfreerdp_arguments(conn)
+        for reconnect, expected in ((False, plain), (True, plain + added)):
+            with self.subTest(reconnect=reconnect), mock.patch("subprocess.Popen") as popen:
+                connections.start_session(conn, "secret", reconnect=reconnect)
+                command = popen.call_args.args[0]
+                self.assertEqual(expected, command[command.index("--") + 1 :])
+
     def test_start_session_passes_password_on_stdin(self) -> None:
         conn = Connection("n", "h", windowed=True)
         with mock.patch("subprocess.Popen") as popen:

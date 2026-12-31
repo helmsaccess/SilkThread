@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: silkthread\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 16:45+0100\n"
+"POT-Creation-Date: 2026-12-31 21:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -277,6 +277,10 @@ msgid "No picture (Linux only)"
 msgstr ""
 
 #: orca/extension/silkthread/outgoing.py
+msgid "_Reconnect automatically"
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
 #, python-brace-format
 msgid "{key} ends it."
 msgstr ""
@@ -298,6 +302,14 @@ msgstr ""
 #: orca/extension/silkthread/outgoing.py
 #, python-brace-format
 msgid "{key} leaves it."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Connection to the remote computer interrupted, reconnecting."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "Connected to the remote computer again."
 msgstr ""
 
 #: orca/extension/silkthread/outgoing.py
@@ -326,6 +338,10 @@ msgstr ""
 
 #: orca/extension/silkthread/outgoing.py
 msgid "No remote session is open."
+msgstr ""
+
+#: orca/extension/silkthread/outgoing.py
+msgid "connection interrupted, reconnecting"
 msgstr ""
 
 #: orca/extension/silkthread/outgoing.py

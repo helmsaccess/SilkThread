@@ -210,8 +210,8 @@ In Orca's preferences, among the extensions, on one page:
 - **Incoming sessions** (this computer is the remote one): use the speech of the connected
   computer automatically; use its braille display automatically; announce connection
   changes.
-- **Outgoing sessions** (this computer connects): what is missing to open sessions, and the
-  picture quality.
+- **Outgoing sessions** (this computer connects): what is missing to open sessions, the
+  picture quality, and whether to reconnect automatically.
 
 The keys are in Orca's key bindings under SilkThread. In an incoming session there are also
 commands to use the speech of the connected computer, to turn its braille display on or off
@@ -238,6 +238,20 @@ would stop updating its user interface and NVDA would fall silent; it sends the 
 as with "Lowest". In both cases nothing of the remote screen is visible on your
 computer, also not in screenshots. Shift+Alt+Enter shows and hides it for the running
 session. The remote computer itself keeps showing its screen.
+
+#### Reconnecting after an interruption
+
+With *Reconnect automatically* (off by default) a session from this computer survives an
+interrupted network; it applies from the next session on. The other computer needs no
+setting. Without it, the session ends when the connection is lost.
+
+- Orca says "Connection to the remote computer interrupted, reconnecting." about ten
+  seconds after the network went away, and "Connected to the remote computer again." when
+  the speech of the session is back. What you type in between is lost.
+- The keys to leave the session, end it and say its state work meanwhile.
+- After five minutes without success the session ends.
+
+If the remote computer was restarted, you get a new session there.
 
 ## Troubleshooting
 

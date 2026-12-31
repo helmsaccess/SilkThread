@@ -89,6 +89,7 @@ from ._backend.silkthread_core import product
 from .role import Role, _
 
 QUALITY_SETTING = "picture_quality"
+RECONNECT_SETTING = "reconnect"
 # The modifiers of the session keys.  They are keys Orca does not use itself: Orca
 # gives a key that is taken to no second command, as with Shift+Ctrl+Alt+Q, its key for
 # the sleep mode.  Never Ctrl and Alt together, which release the keyboard from the
@@ -215,6 +216,7 @@ class OutgoingSessions(Role):
         self._monitor: Gio.FileMonitor | None = None
         self._announced: set[str] = set()
         self._seen = False
+        self._reconnecting = False
         self._waiting = 0
         self._title: str | None = None
         self._status_requests = 0
@@ -309,10 +311,14 @@ class OutgoingSessions(Role):
                 ),
                 default=DEFAULT_QUALITY,
             ),
+            ExtensionPreference.boolean(RECONNECT_SETTING, _("_Reconnect automatically"), False),
         ]
 
     def _picture_quality(self) -> str:
         return str(self.settings.get(QUALITY_SETTING, default=DEFAULT_QUALITY))
+
+    def _reconnects(self) -> bool:
+        return self.settings.get(RECONNECT_SETTING, default=False) is True
 
     def start(self) -> None:
         if not CLIENT_ROLE_SUPPORTED:
@@ -447,6 +453,7 @@ class OutgoingSessions(Role):
         if self._watch_id == 0:
             self._announced = set()
             self._seen = False
+            self._reconnecting = False
             self._waiting = START_WAIT_TICKS if starting else 0
             self._speech_wait = SPEECH_TICKS
             found = self._read_state()
@@ -531,6 +538,13 @@ class OutgoingSessions(Role):
             self._speech_wait = SPEECH_TICKS
             self._update_speech()
         self._title = state.title or self._title
+        if state.reconnecting != self._reconnecting:
+            self._reconnecting = state.reconnecting
+            self.controller.present_message_internal(
+                _("Connection to the remote computer interrupted, reconnecting.")
+                if state.reconnecting
+                else _("Connected to the remote computer again.")
+            )
         for key in state.notices:
             if key not in self._announced and key in MESSAGES:
                 self._announced.add(key)
@@ -632,7 +646,7 @@ class OutgoingSessions(Role):
             return True
         from ._backend.silkthread import connection_dialog
 
-        connection_dialog.show(_, self.session_starting, self._picture_quality)
+        connection_dialog.show(_, self.session_starting, self._picture_quality, self._reconnects)
         return True
 
     def leave(self) -> bool:
@@ -673,10 +687,13 @@ class OutgoingSessions(Role):
         if not process_alive(state.pid):
             return self._no_session()
         parts = [_("Remote session {title}").format(title=state.title)]
-        parts.append(
-            _("speech connected") if state.speech else _("no speech from the remote computer")
-        )
-        parts.append(_("braille connected") if state.braille else _("no braille"))
+        if state.reconnecting:
+            parts.append(_("connection interrupted, reconnecting"))
+        else:
+            parts.append(
+                _("speech connected") if state.speech else _("no speech from the remote computer")
+            )
+            parts.append(_("braille connected") if state.braille else _("no braille"))
         if state.picture is not None:
             parts.append(_(PICTURE_TEXTS[state.picture]))
         self.controller.present_message_internal(", ".join(parts) + ".")

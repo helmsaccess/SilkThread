@@ -197,6 +197,11 @@ _FIXED_TEXTS = (
     ("Failed to load channel silkthread ", "addin_unusable"),
 )
 
+# What SilkThread's add-in logs (silkthread_dvc.c) before every attempt to reconnect and
+# when a new connection is there.
+RECONNECTING = re.compile(r"\[com\.freerdp\.channels\.silkthread\.client\].*: connection lost, ")
+CONNECTED_AGAIN = re.compile(r"\[com\.freerdp\.channels\.silkthread\.client\].*: connected again$")
+
 
 def classify(line: str) -> str | None:
     """Return the key for an xfreerdp log line, or None if it names no known reason."""
@@ -241,7 +246,7 @@ class ErrorRecord:
 
     def decide(self, key: str, peer: str | None = None) -> None:
         """The session host ends the session for this reason; ``peer`` names the remote software."""
-        if key not in HOST_DECISIONS and key != "connect_failed":
+        if key not in HOST_DECISIONS and key not in ("connect_failed", "connection_lost"):
             raise ValueError(key)
         with self._lock:
             if self._key not in CONNECTION_FAILURES and self._key not in HOST_DECISIONS:
@@ -255,6 +260,11 @@ class ErrorRecord:
         with self._lock:
             if key not in self._notices:
                 self._notices.append(key)
+
+    def forget(self) -> None:
+        """An interruption of the connection is no reason for the end of the session after all."""
+        with self._lock:
+            self._key = None
 
     def finish(self, connected: bool, failed: bool) -> None:
         """Names the end of a session whose log gave no reason or a connection failure."""

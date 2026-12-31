@@ -47,6 +47,8 @@ class SessionState:
     closed: bool = False
     # How often the user has asked for the state of the session, which Orca then says.
     status_requests: int = 0
+    # The connection was lost and is being restored.
+    reconnecting: bool = False
 
     def record(self) -> dict[str, object]:
         return {
@@ -54,6 +56,7 @@ class SessionState:
             "pid": self.pid,
             "speech": self.speech,
             "braille": self.braille,
+            "reconnecting": self.reconnecting,
             "picture": self.picture,
             "notices": list(self.notices),
             "peer": self.peer,
@@ -65,7 +68,15 @@ class SessionState:
 
     def end(self, error: str | None, closed: bool) -> SessionState:
         """The end record of this session."""
-        return replace(self, speech=False, braille=False, error=error, ended=True, closed=closed)
+        return replace(
+            self,
+            speech=False,
+            braille=False,
+            error=error,
+            ended=True,
+            closed=closed,
+            reconnecting=False,
+        )
 
 
 def write(path: Path, state: SessionState) -> None:
@@ -100,6 +111,7 @@ def parse(text: str) -> SessionState:
         pid=pid if type(pid) is int and pid > 1 else None,
         speech=data.get("speech") is True,
         braille=data.get("braille") is True,
+        reconnecting=data.get("reconnecting") is True,
         picture=picture if picture in PICTURE_STATES else None,
         notices=tuple(
             key for key in (notices if isinstance(notices, list) else []) if _text(key, 64)

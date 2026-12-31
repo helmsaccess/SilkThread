@@ -31,6 +31,14 @@ else depends on the screen reader or the system and exists once per side:
 - The server reconnects BrlAPI when the size of the display changes: Orca asks for it only when it
   connects.
 
+### Reconnecting
+
+xfreerdp reconnects (`+auto-reconnect`); without the option nothing of this runs. Its own answer to
+FreeRDP's `RetryDialog` callback opens a window that takes the keyboard focus from the session, and
+no option turns it off. The add-in therefore puts its own function there, which only logs the
+attempt; the session host reads that from the log. The time limit is in `session_guard`. With an
+add-in older than the option the session ends as without it.
+
 ### Braille of a session
 
 BRLTTY shows its own texts ("no key bindings", the text of the focused field) while no BrlAPI

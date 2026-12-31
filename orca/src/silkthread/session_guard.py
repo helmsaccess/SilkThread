@@ -12,7 +12,9 @@ says why:
 - the remote desktop is shown, but no screen reader there opens the speech
   channel: the logon did not finish (a logon window after a wrong password,
   another user's session) or no screen reader with the add-on runs there;
-- no remote desktop appears at all.
+- no remote desktop appears at all;
+- the connection was lost and xfreerdp, which reconnects if the user wants that, does not
+  succeed.  With a new connection the time for its speech starts again.
 
 No I/O happens here; the session host reports what it sees with the time and
 asks for the decision.
@@ -31,6 +33,8 @@ DESKTOP_SECONDS = 60.0
 # the session is ended.  A logon and the start of the screen reader fit in between.
 WARN_SECONDS = 30.0
 END_SECONDS = 60.0
+# Time for xfreerdp to connect again after the connection was lost.
+RECONNECT_SECONDS = 300.0
 # The remote side asks for a refused channel again about twice a second.  A peer whose first
 # bytes were cut off is refused like one of an earlier protocol and accepted on its next try.
 SETTLE_SECONDS = 3.0
@@ -40,6 +44,7 @@ INCOMPATIBLE_NEWER = "incompatible_newer"
 OTHER_PRODUCT = "other_product"
 SILENT_SESSION = "silent_session"
 NO_DESKTOP = "connect_failed"
+NOT_RECONNECTED = "connection_lost"
 NO_SPEECH_YET = "no_remote_speech"
 
 
@@ -65,6 +70,7 @@ class SpeechGuard:
         warn_seconds: float = WARN_SECONDS,
         end_seconds: float = END_SECONDS,
         settle_seconds: float = SETTLE_SECONDS,
+        reconnect_seconds: float = RECONNECT_SECONDS,
     ) -> None:
         self._lock = threading.Lock()
         self._started = started
@@ -72,10 +78,26 @@ class SpeechGuard:
         self._warn_seconds = warn_seconds
         self._end_seconds = end_seconds
         self._settle_seconds = settle_seconds
+        self._reconnect_seconds = reconnect_seconds
         self._desktop_at: float | None = None
         self._refused_at: float | None = None
         self._refusal: tuple[str, str | None] | None = None
         self._warned = False
+        # When the connection was lost; None again once the remote side speaks.
+        self._lost_at: float | None = None
+
+    @property
+    def reconnecting(self) -> bool:
+        with self._lock:
+            return self._lost_at is not None
+
+    def connection_lost(self, now: float) -> None:
+        """xfreerdp is about to connect again; it says so before each attempt."""
+        with self._lock:
+            if self._lost_at is None:
+                self._lost_at = now
+            self._desktop_at = None
+            self._warned = False
 
     def desktop_appeared(self, now: float) -> None:
         with self._lock:
@@ -101,7 +123,12 @@ class SpeechGuard:
     def check(self, now: float, established: bool) -> Decision | None:
         """What to do now; ``established``: the remote side has completed a speech handshake."""
         with self._lock:
+            if self._lost_at is not None and self._desktop_at is None:
+                if now - self._lost_at >= self._reconnect_seconds:
+                    return Decision(end=NOT_RECONNECTED)
+                return None
             if established:
+                self._lost_at = None
                 # Remote speech works, so a refusal was not about the version of the remote side.
                 self._refused_at = self._refusal = None
                 return None

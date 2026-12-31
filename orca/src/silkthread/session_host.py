@@ -316,6 +316,7 @@ def run(argv: list[str]) -> int:
             pid=pid,
             speech=bool(listeners) and listeners[0].connected,
             braille=len(listeners) > 1 and listeners[1].connected,
+            reconnecting=guard.reconnecting,
             picture=picture[0] if picture else None,
             notices=tuple(error.notices),
             peer=error.peer,
@@ -442,6 +443,19 @@ def run(argv: list[str]) -> int:
                 print(f"silkthread-session: action script unavailable: {reason}", file=sys.stderr)
                 error.notice("keys_not_kept")
 
+        def connection_lost() -> bool:
+            if not guard.reconnecting:
+                log.event("connection-lost")
+            guard.connection_lost(time.monotonic())
+            return False
+
+        def connected_again() -> bool:
+            log.event("connected-again")
+            # Until the speech channel of the new connection is there.
+            listeners[0].established.clear()
+            guard.desktop_appeared(time.monotonic())
+            return False
+
         def pump_log() -> None:
             assert proc.stderr is not None
             fd = os.open(log_path, os.O_CREAT | os.O_TRUNC | os.O_WRONLY, 0o600)
@@ -450,6 +464,10 @@ def run(argv: list[str]) -> int:
                     xfreerdp_log.write(line)
                     xfreerdp_log.flush()
                     error.note(line)
+                    if session_errors.RECONNECTING.search(line):
+                        GLib.idle_add(connection_lost)
+                    elif session_errors.CONNECTED_AGAIN.search(line):
+                        GLib.idle_add(connected_again)
                     if session_keys.SCRIPT_FAILURE.search(line):
                         warn_script(line.strip()[-160:])
 
@@ -570,7 +588,15 @@ def run(argv: list[str]) -> int:
                     # desktop runs.  Not to Windows: it stops the user interface of the
                     # session, and with it speech and keys.
                     ask_for_picture()
+            reconnecting = guard.reconnecting
             decision = guard.check(time.monotonic(), established)
+            if reconnecting and not guard.reconnecting:
+                error.forget()
+                if asked_for:
+                    # The server knows nothing of the request any more, but xfreerdp passes on
+                    # changes only, and it has to see this one before the next.
+                    x.mark_minimized(child[0], False)
+                    GLib.timeout_add_seconds(1, asked_for.clear)
             if decision is not None and decision.notice is not None:
                 error.notice(decision.notice)
             for notice in error.notices:
@@ -652,12 +678,17 @@ def run(argv: list[str]) -> int:
         if windows:
             step("focus", lambda: displays[0].hand_over_focus(windows[0][1]))
         if processes:
-            step("xfreerdp", lambda: end_child(processes[0]))
+            # While xfreerdp reconnects there is no connection to end, and it takes seconds to
+            # notice the signal.  Orca, which may still ask this process, would wait as long.
+            seconds = 0.0 if guard.reconnecting else CHILD_END_SECONDS
+            step("xfreerdp", lambda: end_child(processes[0], seconds))
             step("focus-after-xfreerdp", lambda: displays[0].hand_over_focus(windows[0][1]))
         # The log thread may still hold the last lines, which carry the reason.
         for pump in pumps:
             pump.join(1)
         code = processes[0].returncode if processes else None
+        if closed_by_user.is_set() and guard.reconnecting:
+            error.forget()  # the user ended it, not the interruption
         if processes and not closed_by_user.is_set():
             error.finish(connected=bool(child), failed=code != 0)
         log.event("end", reason=error.key, closed=closed_by_user.is_set(), xfreerdp=code)

@@ -228,7 +228,9 @@ def with_resolvable_host(conn: Connection) -> Connection:
     return replace(conn, host=qualified)
 
 
-def xfreerdp_arguments(conn: Connection, quality: str = DEFAULT_QUALITY) -> list[str]:
+def xfreerdp_arguments(
+    conn: Connection, quality: str = DEFAULT_QUALITY, reconnect: bool = False
+) -> list[str]:
     host = conn.host.strip("[]")
     address = f"[{host}]" if ":" in host else host
     arguments = [
@@ -238,6 +240,9 @@ def xfreerdp_arguments(conn: Connection, quality: str = DEFAULT_QUALITY) -> list
         "/from-stdin",
         *PICTURE_QUALITY[quality],
     ]
+    if reconnect:
+        # Without a limit: session_guard ends a session that does not come back.
+        arguments += ["+auto-reconnect", "/auto-reconnect-max-retries:0"]
     if conn.fingerprint:
         arguments.append(f"/cert:fingerprint:sha256:{conn.fingerprint}")
     return arguments
@@ -386,6 +391,7 @@ def start_session(
     password: str,
     quality: str = DEFAULT_QUALITY,
     hidden_text: str = PICTURE_HIDDEN,
+    reconnect: bool = False,
 ) -> subprocess.Popen[bytes]:
     """Start the session host for a connection and hand it the password."""
     if "\n" in password or "\r" in password:
@@ -402,7 +408,7 @@ def start_session(
         *(["--windowed"] if conn.windowed else []),
         *(["--no-picture", hidden_text] if quality == NO_PICTURE else []),
         "--",
-        *xfreerdp_arguments(with_resolvable_host(conn), quality),
+        *xfreerdp_arguments(with_resolvable_host(conn), quality, reconnect),
     ]
     process = subprocess.Popen(command, stdin=subprocess.PIPE, env=env)
     assert process.stdin is not None

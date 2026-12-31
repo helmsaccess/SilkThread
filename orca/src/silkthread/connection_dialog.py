@@ -42,9 +42,11 @@ class ConnectionList:
         translate: Translate = _identity,
         started: Callable[[str], None] | None = None,
         quality: Callable[[], str] = lambda: DEFAULT_QUALITY,
+        reconnect: Callable[[], bool] = lambda: False,
     ) -> None:
         self._started = started
         self._quality = quality
+        self._reconnect = reconnect
         import gi  # type: ignore[import-untyped]
 
         gi.require_version("Gtk", "3.0")
@@ -273,7 +275,9 @@ class ConnectionList:
         if self._started is not None:
             self._started(item.name)
         try:
-            start_session(item, password, self._quality(), self._(PICTURE_HIDDEN))
+            start_session(
+                item, password, self._quality(), self._(PICTURE_HIDDEN), self._reconnect()
+            )
         except InputError as error:
             self._error(self.window, error.message(self._))
             return
@@ -479,14 +483,16 @@ def show(
     translate: Translate = _identity,
     started: Callable[[str], None] | None = None,
     quality: Callable[[], str] = lambda: DEFAULT_QUALITY,
+    reconnect: Callable[[], bool] = lambda: False,
 ) -> None:
     """Open the list of connections, or bring the open one to the front.
 
     The caller's GTK main loop runs it.  ``started`` is called with the connection's
-    name just before its session host starts, ``quality`` for the picture of that session.
+    name just before its session host starts, ``quality`` for the picture of that session and
+    ``reconnect`` for whether it reconnects by itself.
     """
     if not _open:
-        connections = ConnectionList(translate, started, quality)
+        connections = ConnectionList(translate, started, quality, reconnect)
         connections.window.connect("destroy", lambda *_args: _open.clear())
         _open.append(connections)
     _open[0].present()

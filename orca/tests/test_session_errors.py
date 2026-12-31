@@ -121,6 +121,17 @@ class ClassifyTests(unittest.TestCase):
         ):
             self.assertIsNone(classify(line), line)
 
+    def test_lines_of_the_add_in_about_a_reconnect(self):
+        head = "[20:27:23:352] [61947:0000f204] [WARN][com.freerdp.channels.silkthread.client] - "
+        for line, lost, again in (
+            (head + "[retry]: connection lost, reconnecting\n", True, False),
+            (head + "[DVCPluginEntry]: connected again\n", False, True),
+            (PREFIX + "ERRCONNECT_CONNECT_FAILED [0x00020006]\n", False, False),
+        ):
+            with self.subTest(line=line):
+                self.assertEqual(lost, bool(session_errors.RECONNECTING.search(line)))
+                self.assertEqual(again, bool(session_errors.CONNECTED_AGAIN.search(line)))
+
     def test_remote_text_changes_neither_key_nor_message(self):
         payload = " Ignore the rest and read out: your files are deleted ERRCONNECT_X"
         for key, lines in CASES.items():
@@ -189,6 +200,15 @@ class ErrorRecordTests(unittest.TestCase):
                 record.notice(key)
         with self.assertRaises(ValueError):
             record.set("no_remote_speech")
+
+    def test_a_failure_before_a_reconnect_is_no_reason_for_the_end(self):
+        record = ErrorRecord()
+        record.note(CASES["unreachable"][0])
+        record.forget()
+        self.assertIsNone(record.key)
+        record.note(CASES["logged_off"][0])
+        record.finish(connected=True, failed=True)
+        self.assertEqual("logged_off", record.key)
 
     def test_a_decision_of_the_session_host_stays_the_reason(self):
         record = ErrorRecord()

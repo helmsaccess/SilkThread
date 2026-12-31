@@ -18,7 +18,14 @@ class ExtensionTests(ExtensionTestCase):
         self.assertEqual(["Incoming sessions", "Outgoing sessions"], sections[:2])
         keys = [entry[0] for entry in preferences if not isinstance(entry, str)]
         self.assertEqual(
-            ["automatic", "remote_braille", "announce_connections", "picture_quality"], keys
+            [
+                "automatic",
+                "remote_braille",
+                "announce_connections",
+                "picture_quality",
+                "reconnect",
+            ],
+            keys,
         )
 
     def test_the_commands_of_both_directions_have_names_of_their_own(self):

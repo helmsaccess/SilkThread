@@ -501,6 +501,25 @@ class SessionEndTests(_SessionTests):
                 f"Remote session Büro, speech connected, no braille, {said}.", self.said[-1]
             )
 
+    def test_every_interruption_and_its_end_are_said(self):
+        self.open_session()
+        lost = "Connection to the remote computer interrupted, reconnecting."
+        back = "Connected to the remote computer again."
+        for _ in range(2):
+            self.state.write(self.path, self.running(reconnecting=True))
+            self.timers.tick(3)
+            self.state.write(self.path, self.running())
+            self.timers.tick(3)
+        self.assertEqual([lost, back] * 2, self.said)
+
+    def test_the_state_names_an_interrupted_connection(self):
+        self.open_session()
+        self.state.write(self.path, self.running(picture="hidden", reconnecting=True))
+        self.extension.say_status()
+        self.assertEqual(
+            ["Remote session Büro, connection interrupted, reconnecting, picture off."], self.said
+        )
+
     def test_orca_awake_in_the_session_window_leaves_its_keys_to_the_action_script(self):
         self.open_session()
         manager = sys.modules["orca.script_manager"].manager
