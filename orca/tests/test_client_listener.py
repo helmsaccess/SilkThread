@@ -55,6 +55,30 @@ class ListenerTests(unittest.TestCase):
             peer.close()
             listener.close()
 
+    def test_a_remote_side_that_stops_pinging_is_not_connected(self):
+        with tempfile.TemporaryDirectory() as name, patch.object(client, "LOST_SECONDS", 0.5):
+            path = Path(name) / "speech.sock"
+            listener = client.Listener(path, lambda send: SpeechClient(send, Speaker()))
+            self.addCleanup(listener.close)
+            threading.Thread(target=listener.serve_forever, daemon=True).start()
+            self.assertFalse(listener.connected)
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as peer:
+                peer.connect(str(path))
+                peer.sendall(
+                    encode(
+                        "protocol_version",
+                        version=5,
+                        channel="SILKTHREAD-SPEECH",
+                        software="test",
+                    )
+                )
+                self.assertTrue(_wait(lambda: listener.connected))
+                # The network is interrupted: the local connection stays, nothing arrives.
+                self.assertTrue(_wait(lambda: not listener.connected))
+                self.assertIsNotNone(listener.active)
+                peer.sendall(encode("ping"))
+                self.assertTrue(_wait(lambda: listener.connected))
+
     def test_second_simultaneous_client_is_refused(self):
         with tempfile.TemporaryDirectory() as name:
             path = Path(name) / "speech.sock"

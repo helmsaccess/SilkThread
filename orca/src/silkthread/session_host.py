@@ -314,8 +314,8 @@ def run(argv: list[str]) -> int:
         return session_state.SessionState(
             title=args.title,
             pid=pid,
-            speech=bool(listeners) and listeners[0].active is not None,
-            braille=len(listeners) > 1 and listeners[1].active is not None,
+            speech=bool(listeners) and listeners[0].connected,
+            braille=len(listeners) > 1 and listeners[1].connected,
             picture=picture[0] if picture else None,
             notices=tuple(error.notices),
             peer=error.peer,

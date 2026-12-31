@@ -24,10 +24,11 @@ import stat
 import struct
 import sys
 import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 
-from ..silkthread_core.wire import ProtocolError, VersionMismatch
+from ..silkthread_core.wire import LOST_SECONDS, ProtocolError, VersionMismatch
 from .client_protocol import (
     BrailleClient,
     Display,
@@ -89,6 +90,8 @@ class Listener:
         self.on_refused = on_refused
         self.pauses = pauses
         self.active: socket.socket | None = None
+        # When the connection in ``active`` was accepted or last brought something.
+        self.heard_at = 0.0
         # Set once the remote side has opened this channel.
         self.opened = threading.Event()
         # Set once a remote side has completed the handshake of this channel.
@@ -100,6 +103,14 @@ class Listener:
         self.pause: int | None = None
         self.failures = 0
         self.server = self._bind()
+
+    @property
+    def connected(self) -> bool:
+        """Whether the remote side is there: it pings, also when it has nothing to say.
+
+        The local connection to the add-in outlives an interrupted network.
+        """
+        return self.active is not None and time.monotonic() - self.heard_at < LOST_SECONDS
 
     def _bind(self) -> socket.socket:
         if self.path.is_socket() or self.path.exists():
@@ -151,6 +162,7 @@ class Listener:
             with self.lock:
                 busy = self.active is not None
                 if not busy:
+                    self.heard_at = time.monotonic()
                     self.active = conn
             if busy:
                 conn.close()
@@ -181,6 +193,7 @@ class Listener:
                 data = conn.recv(READ_SIZE)
                 if not data:
                     break
+                self.heard_at = time.monotonic()
                 role.feed(data)
                 if role.peer is not None:
                     self.peer = role.peer
