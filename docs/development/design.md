@@ -63,6 +63,10 @@ and one second after the session ended. The window hands the local state to the 
 return, so a lock set there is kept. Limits: inside the window the local lock may differ from the
 session's; if the window still has the focus one second after the end, the lock stays as it is.
 
+An Orca client can set the local lock while its window is active, so it follows the session there and
+restores the state from before on leaving. An NVDA client cannot: a restored local state would go into
+the session on the next return and switch the lock there.
+
 ### RD Pipe
 
 The add-on ships RD Pipe's released DLL unchanged ([origin](../../nvda/third_party/rd_pipe/README.md)).

@@ -196,7 +196,8 @@ NVDA-Menü, Optionen, Einstellungen, Kategorie **SilkThread**.
   Remotecomputer), ausgehende Remotesitzungen (dieser Computer verbindet sich).
 - **Feststelltaste mit dem Remotecomputer synchronisieren.** Zwischen zwei NVDA wird
   der Zustand in beide Richtungen abgeglichen. Eine Sitzung mit NVDA meldet ihn auch
-  einem Orca-Client, der ihm folgt. Bei einer Orca-Sitzung übernimmt NVDA den Zustand
+  einem Orca-Client, der ihm im Fenster folgt und beim Verlassen seinen eigenen Zustand
+  wiederherstellt. Bei einer Orca-Sitzung übernimmt NVDA den Zustand
   der Sitzung, wenn Sie ihr Fenster verlassen und wenn sie endet.
 - **Eingehend**: *Automatisch zur Remote-Sprachausgabe wechseln, sobald verfügbar*.
 - **Ausgehend**:

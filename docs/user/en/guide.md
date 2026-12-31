@@ -187,8 +187,9 @@ NVDA menu, Preferences, Settings, category **SilkThread**.
   one), outgoing remote sessions (this computer connects).
 - **Synchronize the caps lock key with the remote computer.** Between two NVDA the
   lock state is shared in both directions. A session with NVDA also tells it to an Orca
-  client, which follows it. With an Orca session NVDA follows the lock of the session: when
-  you leave its window and when the session ends.
+  client, which follows it inside the window and restores its own state on leaving. With
+  an Orca session NVDA follows the lock of the session: when you leave its window and when
+  the session ends.
 - **Incoming**: *Switch to remote speech automatically when available*.
 - **Outgoing**:
    - *Allow the remote computer to change speech and braille settings, including the
