@@ -20,7 +20,7 @@ from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[1]
 _ADDON = _ROOT / "addon"
-_SOURCE = Path(os.environ.get("NVDA_MINIMUM_SOURCE", _ROOT.parent / "nvda-minimum" / "source"))
+_SOURCE = Path(os.environ.get("NVDA_MINIMUM_SOURCE", _ROOT.parents[1] / "nvda-minimum" / "source"))
 # This module chooses between the names of different NVDA versions.
 _VERSION_DEPENDENT = _ADDON / "lib" / "nvdaCompat.py"
 

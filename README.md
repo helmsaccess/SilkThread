@@ -114,7 +114,7 @@ Python 3.11 or later with the package `markdown`, gettext, git, and podman or do
 native packages. From a checkout without changes:
 
 ```sh
-python3 tools/check.py     # also needs ruff and mypy
+python3 tools/check.py     # also needs ruff, mypy and PyGObject
 python3 tools/build.py     # writes dist/
 ```
 
