@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: silkthread\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 15:14+0100\n"
+"POT-Creation-Date: 2026-12-31 16:45+0100\n"
 "PO-Revision-Date: 2026-12-31 00:00+0000\n"
 "Last-Translator: Emanuel Helms <emanuel@helmsaccess.de>\n"
 "Language-Team: German\n"
@@ -711,12 +711,16 @@ msgstr "In {path} ist Orca Remote installiert. SilkThread ersetzt es, und nur ei
 #: orca/installer/silkthread_installer/install.py
 #, python-brace-format
 msgid "{path} exists and was not installed by this installer. Remove it first."
-msgstr "{path} ist vorhanden und stammt nicht von diesem Installationsprogramm. Entfernen Sie es zuerst."
+msgstr "{path} ist vorhanden und stammt nicht von diesem Installer. Entfernen Sie es zuerst."
 
 #: orca/installer/silkthread_installer/install.py
 #, python-brace-format
 msgid "{program} did not approve the extension: {reason}"
 msgstr "{program} hat die Erweiterung nicht freigegeben: {reason}"
+
+#: orca/installer/silkthread_installer/install.py
+msgid "Orca keeps the approval in the settings of your desktop session. Run this installer again in a terminal there."
+msgstr "Orca speichert die Freigabe in den Einstellungen Ihrer Desktop-Sitzung. Starten Sie diesen Installer dort noch einmal in einem Terminal."
 
 #: orca/installer/silkthread_installer/install.py
 #, python-brace-format
@@ -1043,5 +1047,3 @@ msgstr "Auch die Pakete {packages} für alle Benutzer entfernen?"
 #: orca/installer/silkthread_installer/packages.py
 msgid "These packages of SilkThread are still installed. This command removes them:"
 msgstr "Diese Pakete von SilkThread sind noch installiert. Dieser Befehl entfernt sie:"
-
-#, python-brace-format

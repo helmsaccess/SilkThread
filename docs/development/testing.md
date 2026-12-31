@@ -59,8 +59,9 @@ a build of Orca's main branch copied over the distribution's), and the `.run` fi
    packages.
 5. As a user without `sudo` rights, and without network: the failed step is named, and it returns 1.
 
-If approving the extension fails, start it with `dbus-run-session`: Orca stores the approval with
-dconf, which needs a session bus. Images: `registry.opensuse.org/opensuse/leap:16.1`,
+A container has no session bus, like a login with `su`. On openSUSE add
+`gsettings-backend-dconf` and `dbus-1-daemon`: without the first, Orca's settings go to a file that
+no desktop session uses, and without the second the installer has to end with 1. Images: `registry.opensuse.org/opensuse/leap:16.1`,
 `registry.opensuse.org/opensuse/tumbleweed`, `registry.fedoraproject.org/fedora:44`,
 `docker.io/library/debian:trixie`, `docker.io/library/ubuntu:26.10`,
 `docker.io/library/archlinux`, `docker.io/rockylinux/rockylinux:10`.

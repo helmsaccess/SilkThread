@@ -30,7 +30,28 @@ if sys.argv[1] == "--version":
 else:
     with open("{log}", "a") as log:
         print("{name}", *sys.argv[1:], file=log)
+    if {saves}:
+        open("{modules}/approved", "w").close()
     sys.exit({status})
+"""
+
+LOADER = """
+from pathlib import Path
+from types import SimpleNamespace
+
+def get_loader():
+    return SimpleNamespace(discover_user_extensions=discover)
+
+def discover(directory):
+    approved = Path(__file__).parents[1] / "approved"
+    return [
+        SimpleNamespace(
+            filename=path.name,
+            file_hash="1",
+            approved_hash="1" if approved.exists() else None,
+        )
+        for path in Path(directory).iterdir()
+    ]
 """
 
 
@@ -65,7 +86,9 @@ class InstallerTests(unittest.TestCase):
         self.starter = self.home / ".local/libexec/speech-dispatcher-modules/sd_silkthread"
         self.configuration = self.home / ".config/speech-dispatcher/speechd.conf"
 
-    def add_orca(self, name: str, version: str = "52.alpha", status: int = 0) -> None:
+    def add_orca(
+        self, name: str, version: str = "52.alpha", status: int = 0, saves: bool = True
+    ) -> None:
         modules = self.root / f"modules-{name}/orca"
         modules.mkdir(parents=True, exist_ok=True)
         (modules / "__init__.py").touch()
@@ -73,6 +96,8 @@ class InstallerTests(unittest.TestCase):
         if name != "orca":
             platform += f"application_id = 'org.example.{name}'\ndatadir = '/opt/{name}/share'\n"
         (modules / "orca_platform.py").write_text(platform)
+        (modules / "extension_loader.py").write_text(LOADER)
+        (modules.parent / "approved").unlink(missing_ok=True)
         launcher = self.root / "bin" / name
         launcher.parent.mkdir(exist_ok=True)
         launcher.write_text(
@@ -82,6 +107,7 @@ class InstallerTests(unittest.TestCase):
                 log=self.log,
                 name=name,
                 status=status,
+                saves=saves,
             )
         )
         launcher.chmod(0o755)
@@ -207,6 +233,25 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(1, code)
         self.assertIn("orca did not approve the extension", said)
         self.assertEqual(before, self.installed())
+
+    def test_an_approval_that_was_not_saved_is_an_error(self) -> None:
+        self.add_orca("orca", saves=False)
+        code, said = self.run_installer()
+        self.assertEqual(1, code)
+        self.assertIn("Run this installer again in a terminal there.", said)
+        self.assertEqual(set(), self.installed())
+
+    def test_orca_gets_a_session_bus_where_there_is_none(self) -> None:
+        runner = self.root / "bin/dbus-run-session"
+        runner.write_text(f'#!/bin/sh\necho bus >> "{self.log}"\nshift\nexec "$@"\n')
+        runner.chmod(0o755)
+        self.assertEqual(0, self.run_installer()[0])
+        with mock.patch.dict(os.environ, DBUS_SESSION_BUS_ADDRESS="unix:path=/bus"):
+            self.assertEqual(0, self.run_installer()[0])
+        self.assertEqual(
+            ["bus"] + ["orca --approve-extension silkthread"] * 2,
+            self.log.read_text().splitlines(),
+        )
 
     def test_a_second_orca_is_kept_by_later_updates(self) -> None:
         self.run_installer()

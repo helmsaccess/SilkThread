@@ -72,6 +72,8 @@ class Orca:
     # Compiled GSettings schemas of a build that keeps them out of the system directory.
     schema_directory: str | None = None
     interpreter: str = sys.executable
+    # Where the interpreter finds Orca's modules, if that is not its own place for them.
+    modules: str = ""
 
 
 def orca_supported(output: str) -> bool:
@@ -144,9 +146,9 @@ def identify(program: str) -> Orca:
             _("{program} does not say where it keeps its settings.").format(program=program)
         ) from error
     if application_id in ("", DEFAULT_APPLICATION_ID):
-        return Orca(program, directory or "orca", interpreter=parts[0])
+        return Orca(program, directory or "orca", interpreter=parts[0], modules=parts[1])
     schemas = str(Path(datadir) / "glib-2.0/schemas")
-    return Orca(program, directory, application_id, schemas, parts[0])
+    return Orca(program, directory, application_id, schemas, *parts)
 
 
 def _directory(variable: str, default: str) -> Path:
@@ -339,18 +341,56 @@ def replaced(targets: Sequence[Path], source: Path) -> Iterator[None]:
             shutil.rmtree(work, ignore_errors=True)
 
 
-def approve(orca: Orca) -> None:
+def with_session_bus(command: list[str]) -> list[str]:
+    """Gives a command that changes Orca's settings a session bus, which dconf needs to save them.
+
+    After ``su`` there is none. dconf reads its file again before each change, so that one
+    of its own does no harm to a desktop session that runs meanwhile.
+    """
+    bus = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "bus")
+    if "DBUS_SESSION_BUS_ADDRESS" in os.environ or os.access(bus, os.W_OK):
+        return command
+    program = shutil.which("dbus-run-session")
+    return [program, "--", *command] if program is not None else command
+
+
+NOT_APPROVED = 3
+_APPROVED = f"""
+import sys
+if sys.argv[1]:
+    sys.path.insert(1, sys.argv[1])
+from orca import extension_loader
+for found in extension_loader.get_loader().discover_user_extensions(sys.argv[2]):
+    if found.filename == sys.argv[3] and found.approved_hash != found.file_hash:
+        sys.exit({NOT_APPROVED})
+"""
+
+
+def approve(orca: Orca, extensions: Path) -> None:
     result = subprocess.run(
-        [orca.program, "--approve-extension", NAME],
+        with_session_bus([orca.program, "--approve-extension", NAME]),
         capture_output=True,
         text=True,
         timeout=60,
         check=False,
     )
-    if result.returncode:
+    # Orca can report success although the approval was not saved; only a new process sees that.
+    stored = subprocess.run(
+        [orca.interpreter, "-I", "-c", _APPROVED, orca.modules, str(extensions), NAME],
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    # Any other status is an Orca that cannot be asked this way.
+    if result.returncode or stored.returncode == NOT_APPROVED:
         raise InstallError(
             _("{program} did not approve the extension: {reason}").format(
                 program=orca.program, reason=(result.stderr or result.stdout).strip()
+            )
+            + "\n"
+            + _(
+                "Orca keeps the approval in the settings of your desktop session. Run this "
+                "installer again in a terminal there."
             )
         )
 
@@ -361,7 +401,7 @@ def install(layout: Layout, orcas: Sequence[Orca], installer: Path) -> None:
     targets = [layout.extensions(orca.directory) / NAME for orca in orcas]
     with replaced(targets, PAYLOAD / NAME):
         for orca in orcas:
-            approve(orca)
+            approve(orca, layout.extensions(orca.directory))
     write_file(
         layout.starter,
         f"#!{sys.executable}\nimport sys\n"
@@ -384,7 +424,9 @@ def restore_profiles(orca: Orca) -> bool:
     if orca.schema_directory is not None:
         command.append(orca.schema_directory)
     try:
-        result = subprocess.run(command, capture_output=True, timeout=60, check=False)
+        result = subprocess.run(
+            with_session_bus(command), capture_output=True, timeout=60, check=False
+        )
     except (OSError, subprocess.SubprocessError):
         return False
     return result.returncode == 0
@@ -406,7 +448,7 @@ def uninstall(layout: Layout, receipt: Receipt) -> None:
                 )
             # Fails for an extension whose approval the user has revoked already.
             subprocess.run(
-                [program, "--revoke-extension", NAME],
+                with_session_bus([program, "--revoke-extension", NAME]),
                 capture_output=True,
                 timeout=60,
                 check=False,
