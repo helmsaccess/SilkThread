@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import unittest
 
-from lib import nvdaCompat
+from lib import nvdaCompat, protocol
 
 from ._braillePeers import BrailleEnds
 
@@ -35,7 +35,7 @@ class BothEndsTestCase(unittest.TestCase):
 
 	def assertConnected(self):
 		self.assertEqual(
-			(self.ends.handler.disconnects, self.driver.disconnects, self.ends.unavailable), (0, 0, 0)
+			(self.ends.handler.disconnects, self.driver.disconnects, self.ends.displaysSet), (0, 0, [])
 		)
 
 
@@ -88,6 +88,19 @@ class BrailleBothEndsTests(BothEndsTestCase):
 			(gesture.source, gesture.id, nvdaCompat.getRoutingIndex(gesture)), ("test", "routing", 7)
 		)
 		self.assertConnected()
+
+	def test_a_display_whose_client_is_gone_is_left_alone(self):
+		self.ends.handler._handleDisplayDimensionChanges()
+		self.ends._exchange()
+		# The end of the session overtakes what waits for the main thread.
+		self.driver._onReceive(bytes([protocol.MSG_XOFF]))
+		self.assertEqual(self.ends.displaysSet, ["auto"])
+		# NVDA clears the display it ends, then the driver forgets the values of its client.
+		self.driver.display([0] * self.driver.numCells)
+		self.driver._attributeValueProcessor.clearCache()
+		self.ends.run()
+		self.assertEqual(self.ends.initialDisplays, 1)
+		self.assertEqual(self.ends.channel.writes, [])
 
 	def test_without_permission_no_setting_of_the_display_is_offered(self):
 		self.assertEqual(self.driver.supportedSettings, [])

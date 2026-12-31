@@ -102,7 +102,7 @@ class SynthDetector(AutoPropertyObject):
 		self._nvdaHandlePostConfigProfileSwitch(resetSpeechIfNeeded)
 
 	def _handleRemoteDisconnect(self, synth: remoteSynthDriver):
-		log.error(f"Handling remote disconnect for {synth!r}")
+		log.info("Remote speech client disconnected")
 		queueHandler.queueFunction(queueHandler.eventQueue, self._fallback, synth)
 
 	def _fallback(self, synth: remoteSynthDriver):

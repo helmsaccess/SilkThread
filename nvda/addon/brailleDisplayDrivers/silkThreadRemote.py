@@ -6,7 +6,9 @@ import typing
 
 import addonHandler
 import braille
+import config
 import inputCore
+from braille.constants import AUTO_DISPLAY_NAME, NO_BRAILLE_DISPLAY_NAME
 from logHandler import log
 
 if typing.TYPE_CHECKING:
@@ -49,12 +51,16 @@ class RemoteBrailleDisplayDriver(driver.RemoteDriver, nvdaCompat.BrailleDisplayD
 		return modifierGesturesFunc(self, model)  # ty: ignore[invalid-argument-type]
 
 	def _handleRemoteDisconnect(self):
-		# Raise an exception because handleDisplayUnavailable expects one
-		try:
-			raise RuntimeError("remote client disconnected")
-		except RuntimeError:
-			assert braille.handler is not None
-			braille.handler.handleDisplayUnavailable()
+		log.info("Remote braille client disconnected")
+		self._connected = False
+		# As NVDA's handleDisplayUnavailable, which logs an error; the end of a session is none.
+		assert braille.handler is not None
+		assert config.conf is not None
+		automatic = config.conf["braille"]["display"] == AUTO_DISPLAY_NAME
+		braille.handler.setDisplayByName(
+			AUTO_DISPLAY_NAME if automatic else NO_BRAILLE_DISPLAY_NAME,
+			isFallback=True,
+		)
 
 	@protocol.attributeReceiver(protocol.BrailleAttribute.DISPLAY_DIMENSIONS, defaultValue=[0, 0])
 	def _incoming_displayDimensions(self, value: object) -> list[int]:
@@ -81,7 +87,8 @@ class RemoteBrailleDisplayDriver(driver.RemoteDriver, nvdaCompat.BrailleDisplayD
 
 	def _handleDisplayDimensionsChanged(self):
 		assert braille.handler is not None
-		if braille.handler.display is not self:
+		# After a disconnect NVDA keeps this display until the next one is ready.
+		if braille.handler.display is not self or not self._connected:
 			return
 		self.invalidateCache()
 		braille.handler.invalidateCache()
@@ -161,6 +168,9 @@ class RemoteBrailleDisplayDriver(driver.RemoteDriver, nvdaCompat.BrailleDisplayD
 		script(gesture)
 
 	def display(self, cells: list[int]):
+		if not self._connected:
+			# NVDA clears every display it ends, also one whose client is gone.
+			return
 		# cells will already be padded up to numCells.
 		assert len(cells) == self.numCells
 		if len(cells) == 0:

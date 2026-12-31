@@ -24,6 +24,7 @@ from ._speechPeers import _ADDON, _classFromFile, remoteDriverType, remoteHandle
 
 _LOG = SimpleNamespace(
 	debug=lambda *_args, **_kwargs: None,
+	info=lambda *_args, **_kwargs: None,
 	warning=lambda *_args, **_kwargs: None,
 	error=lambda *_args, **_kwargs: None,
 	debugWarning=lambda *_args, **_kwargs: None,
@@ -75,7 +76,7 @@ class BrailleEnds:
 		self.sinceInput = 0
 		self.written: list[list[int]] = []
 		self.executed: list = []
-		self.unavailable = 0
+		self.displaysSet: list[str] = []
 		self.initialDisplays = 0
 		decideEnabled = Decider()
 		decideGesture = Decider()
@@ -143,7 +144,7 @@ class BrailleEnds:
 		serverBraille = SimpleNamespace(
 			handler=SimpleNamespace(
 				display=None,
-				handleDisplayUnavailable=self._unavailable,
+				setDisplayByName=self._setDisplay,
 				invalidateCache=lambda: None,
 				initialDisplay=self._initialDisplay,
 			),
@@ -155,6 +156,9 @@ class BrailleEnds:
 			{
 				"typing": importlib.import_module("typing"),
 				"braille": serverBraille,
+				"config": SimpleNamespace(conf={"braille": {"display": "auto"}}),
+				"AUTO_DISPLAY_NAME": "auto",
+				"NO_BRAILLE_DISPLAY_NAME": "noBraille",
 				"inputCore": SimpleNamespace(
 					GlobalGestureMap=inputCore.GlobalGestureMap,
 					NoInputGestureAction=NoAction,
@@ -182,8 +186,8 @@ class BrailleEnds:
 		serverBraille.handler.display = self.driver
 		self.run()
 
-	def _unavailable(self):
-		self.unavailable += 1
+	def _setDisplay(self, name: str, isFallback: bool = False):
+		self.displaysSet.append(name)
 
 	def _initialDisplay(self):
 		self.initialDisplays += 1
