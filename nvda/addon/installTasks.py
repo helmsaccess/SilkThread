@@ -9,10 +9,11 @@ from time import sleep
 import addonHandler
 from logHandler import log
 
-addonHandler.initTranslation()
-
 
 def onInstall():
+	# Not when this module is loaded: for an update NVDA runs onUninstall of the old version, and
+	# Python would keep the old catalogue for the new version, which has the same path.
+	addonHandler.initTranslation()
 	addon: addonHandler.Addon = addonHandler.getCodeAddon()
 	conflicting = addon.loadModule("lib.oldAddons").enabled()
 	if conflicting:

@@ -21,7 +21,7 @@ def _callsTranslation(tree: ast.Module) -> bool:
 	)
 
 
-def _initialisesTranslation(tree: ast.Module) -> bool:
+def _initialisesTranslation(tree: ast.Module | ast.FunctionDef) -> bool:
 	# NVDA's global _ only knows NVDA's own catalogue; initTranslation binds the add-on's.
 	return any(
 		isinstance(node, ast.Expr)
@@ -74,7 +74,16 @@ class TestTranslationSetup(unittest.TestCase):
 		missing = [
 			str(path.relative_to(ADDON))
 			for path in sorted(ADDON.rglob("*.py"))
-			if _callsTranslation(tree := ast.parse(path.read_text(encoding="utf-8")))
+			if path.name != "installTasks.py"
+			and _callsTranslation(tree := ast.parse(path.read_text(encoding="utf-8")))
 			and not _initialisesTranslation(tree)
 		]
 		self.assertEqual([], missing)
+
+	def test_removing_the_old_version_loads_no_catalogue(self):
+		# Python keeps a catalogue by its path, which the old and the new version share.
+		tree = ast.parse((ADDON / "installTasks.py").read_text(encoding="utf-8"))
+		self.assertFalse(_initialisesTranslation(tree))
+		tasks = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+		self.assertTrue(_initialisesTranslation(tasks["onInstall"]))
+		self.assertFalse(_initialisesTranslation(tasks["onUninstall"]))
