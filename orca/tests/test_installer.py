@@ -22,6 +22,7 @@ from tests import PACKAGE
 
 # Like Orca's own start script; it writes down what it is asked for.
 LAUNCHER = """#!{python}
+import os
 import sys
 sys.path.insert(1, "{modules}")
 from orca import orca_platform
@@ -30,6 +31,9 @@ if sys.argv[1] == "--version":
 else:
     with open("{log}", "a") as log:
         print("{name}", *sys.argv[1:], file=log)
+        bus = os.environ.get("DBUS_SESSION_BUS_ADDRESS")
+        if bus:
+            print(bus, os.environ.get("XDG_RUNTIME_DIR"), file=log)
     if {saves}:
         open("{modules}/approved", "w").close()
     sys.exit({status})
@@ -76,6 +80,7 @@ class InstallerTests(unittest.TestCase):
             mock.patch.dict(os.environ, environment, clear=True),
             mock.patch.object(install, "PAYLOAD", PACKAGE.parent),
             mock.patch.object(install, "SYSTEM_CONFIGURATION", self.system),
+            mock.patch.object(install, "RUNTIME_DIRECTORIES", self.root / "run"),
             mock.patch.object(install, "restore_profiles", return_value=True),
             mock.patch.object(install.Distribution, "read", return_value=unknown),
         ):
@@ -246,12 +251,26 @@ class InstallerTests(unittest.TestCase):
         runner.write_text(f'#!/bin/sh\necho bus >> "{self.log}"\nshift\nexec "$@"\n')
         runner.chmod(0o755)
         self.assertEqual(0, self.run_installer()[0])
-        with mock.patch.dict(os.environ, DBUS_SESSION_BUS_ADDRESS="unix:path=/bus"):
-            self.assertEqual(0, self.run_installer()[0])
         self.assertEqual(
-            ["bus"] + ["orca --approve-extension silkthread"] * 2,
-            self.log.read_text().splitlines(),
+            ["bus", "orca --approve-extension silkthread"], self.log.read_text().splitlines()
         )
+
+    def test_the_bus_of_the_users_running_session_is_used(self) -> None:
+        own = self.root / f"run/{os.getuid()}"
+        own.mkdir(parents=True)
+        (own / "bus").touch()
+        of_root = {
+            "XDG_RUNTIME_DIR": "/proc/1",
+            "DBUS_SESSION_BUS_ADDRESS": "unix:path=/proc/1/bus",
+        }
+        for inherited in ({}, of_root):  # as after "su -" and after "su"
+            with self.subTest(inherited), mock.patch.dict(os.environ, inherited):
+                self.log.write_text("")
+                self.assertEqual(0, self.run_installer()[0])
+                self.assertEqual(
+                    ["orca --approve-extension silkthread", f"unix:path={own}/bus {own}"],
+                    self.log.read_text().splitlines(),
+                )
 
     def test_a_second_orca_is_kept_by_later_updates(self) -> None:
         self.run_installer()

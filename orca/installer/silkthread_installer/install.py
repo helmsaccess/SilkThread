@@ -47,6 +47,7 @@ DEFAULT_APPLICATION_ID = "org.gnome.Orca"
 # The two extensions of Orca Remote, which use the same speech and session.
 FORMER_EXTENSIONS = ("orca_remote_control", "orca_remote_session")
 SYSTEM_CONFIGURATION = Path("/etc/speech-dispatcher")
+RUNTIME_DIRECTORIES = Path("/run/user")
 BEGIN = f"# BEGIN {NAME}\n"
 END = f"# END {NAME}\n"
 
@@ -341,14 +342,29 @@ def replaced(targets: Sequence[Path], source: Path) -> Iterator[None]:
             shutil.rmtree(work, ignore_errors=True)
 
 
-def with_session_bus(command: list[str]) -> list[str]:
-    """Gives a command that changes Orca's settings a session bus, which dconf needs to save them.
+def use_own_session_bus() -> None:
+    """Leads everything the installer starts to the session bus of its user, if there is one.
 
-    After ``su`` there is none. dconf reads its file again before each change, so that one
-    of its own does no harm to a desktop session that runs meanwhile.
+    The dconf service of a running session keeps the settings in memory and writes all of them
+    with the next change, so a change past it is lost. ``su -`` removes the variables that name
+    the bus; ``su`` leaves those of the user before.
     """
-    bus = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "bus")
-    if "DBUS_SESSION_BUS_ADDRESS" in os.environ or os.access(bus, os.W_OK):
+    runtime = os.environ.get("XDG_RUNTIME_DIR", "")
+    if os.path.exists(runtime) and os.stat(runtime).st_uid != os.getuid():
+        del os.environ["XDG_RUNTIME_DIR"]
+        os.environ.pop("DBUS_SESSION_BUS_ADDRESS", None)
+    own = RUNTIME_DIRECTORIES / str(os.getuid())
+    if "DBUS_SESSION_BUS_ADDRESS" not in os.environ and (own / "bus").exists():
+        os.environ["XDG_RUNTIME_DIR"] = str(own)
+        os.environ["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={own}/bus"
+
+
+def with_session_bus(command: list[str]) -> list[str]:
+    """Gives a command that changes Orca's settings a bus of its own if the user has none.
+
+    dconf saves nothing without one.
+    """
+    if "DBUS_SESSION_BUS_ADDRESS" in os.environ:
         return command
     program = shutil.which("dbus-run-session")
     return [program, "--", *command] if program is not None else command
@@ -635,6 +651,7 @@ def main(version: str, installer: Path) -> int:
     if os.geteuid() == 0:
         print(_("Run this as the user who works with Orca, not as root."), file=sys.stderr)
         return 1
+    use_own_session_bus()
     layout = Layout.current()
     try:
         if arguments.extract is not None:

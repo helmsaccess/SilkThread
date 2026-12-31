@@ -8,8 +8,11 @@ afterwards, without looking for packages.
 
 1. Installs the extension for each Orca 52 or later the user names (default: `orca`) into the
    user's own directories, approves it, and registers the speech module. No root rights.
-   Orca saves the approval with dconf, which needs a session bus. Where there is none, as after
-   `su`, Orca is started with `dbus-run-session`. Since some builds of Orca 52 report success
+   Orca saves the approval with dconf, over the session bus. The dconf service of a running session
+   writes back what it has in memory, so the installer uses the user's own bus,
+   `/run/user/<uid>/bus`, also after `su`, and `dbus-run-session` only if the user has none. A
+   desktop session with a private bus somewhere else is not found from outside: run the installer
+   inside it. Since some builds of Orca 52 report success
    without having saved it, a new process then compares the saved approval. If it is missing, the
    former state is restored and the installer returns 1.
 2. Copies itself to `~/.local/bin/silkthread-setup`. SilkThread's settings page and error messages
