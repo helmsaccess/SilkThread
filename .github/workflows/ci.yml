@@ -1,0 +1,59 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.11: oldest Python with Orca 52.  3.13: NVDA 2026.3 and openSUSE.
+        python: ["3.11", "3.13"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ruff==0.16.4 mypy==1.19.1 markdown==3.11.5
+      # check.py takes NVDA's types from a checkout next to the repository.
+      - if: matrix.python == '3.13'
+        run: git clone --depth 1 --branch release-2026.3.1 https://github.com/nvaccess/nvda.git ../nvda
+      - run: python tools/check.py
+      - run: python tools/build.py --without-packages
+
+  nvda:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.13"
+      - run: git clone --depth 1 --branch release-2026.3.1 https://github.com/nvaccess/nvda.git ../nvda
+      - run: git clone --depth 1 --branch release-2026.3 https://github.com/nvaccess/nvda.git ../nvda-minimum
+      - run: python -m pip install pyserial==3.5
+      - run: python -B -m unittest discover -s tests -t .
+        working-directory: nvda
+
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: [leap16.1, tumbleweed, fc44, deb13, arch]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - run: python3 tools/build_native.py ${{ matrix.tag }}

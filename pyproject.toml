@@ -1,0 +1,23 @@
+# Tool configuration only; the add-ons are built by tools/, the version is in VERSION.
+[tool.ruff]
+# Oldest Python of the core and of SilkThread for Orca (Orca 52); NVDA 2026.3 runs 3.13.
+line-length = 100
+target-version = "py311"
+extend-exclude = ["build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+# NVDA code is indented with tabs.
+[tool.ruff.lint.per-file-ignores]
+"nvda/**" = ["W191"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["silkthread_core", "examples", "_backend", "silkthread_installer", "build_packages", "capabilities", "buildlib", "build_orca", "build_native", "build_nvda", "check_release", "release_notes"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["core", "tools", "tests", "orca/installer", "orca/native/build_packages.py", "orca/extension/silkthread/_backend/capabilities.py"]
+mypy_path = ["core", "tools", "orca/installer", "orca/native", "protocol/examples", "orca/extension/silkthread/_backend"]
+explicit_package_bases = true

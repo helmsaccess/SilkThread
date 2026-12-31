@@ -1,0 +1,14 @@
+# Changelog
+
+What users notice, by version; the rules are in
+[Versions and releases](docs/development/releasing.md). German: [CHANGELOG.de.md](CHANGELOG.de.md).
+
+## Unreleased
+
+- First version of SilkThread. It replaces RDAccess, RD Access Orca Mod and Orca Remote, whose
+  settings are not taken over. Remove or disable them first.
+- SilkThread for Orca is one extension for both directions. Its installer is one `.run` file for
+  all distributions. It asks which functions you want, installs the packages they need and builds
+  SilkThread's own packages where it has none ready.
+- User guide and changelog come with both products, in English and German. NVDA: Help in the add-on
+  store and a button on the settings page. Orca: buttons in the list of remote connections.

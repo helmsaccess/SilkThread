@@ -1,0 +1,15 @@
+# Änderungen
+
+Was Benutzer bemerken, nach Version; die Regeln stehen in
+[Versions and releases](docs/development/releasing.md). Englisch: [CHANGELOG.md](CHANGELOG.md).
+
+## Unveröffentlicht
+
+- Erste Version von SilkThread. Es ersetzt RDAccess, RD Access Orca Mod und Orca Remote, deren
+  Einstellungen nicht übernommen werden. Entfernen oder deaktivieren Sie diese zuerst.
+- SilkThread für Orca ist eine Erweiterung für beide Richtungen. Sein Installer ist eine
+  `.run`-Datei für alle Distributionen. Er fragt, welche Funktionen Sie möchten, installiert die
+  Pakete dafür und baut die eigenen Pakete von SilkThread, wo er keine fertigen hat.
+- Benutzerhandbuch und Änderungen liegen beiden Produkten auf Deutsch und Englisch bei. NVDA: Hilfe
+  im Store für NVDA-Erweiterungen und eine Schaltfläche auf der Einstellungsseite. Orca:
+  Schaltflächen in der Liste der Remoteverbindungen.
