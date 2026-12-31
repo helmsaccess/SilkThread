@@ -128,6 +128,15 @@ class RemoteDriver(protocol.RemoteProtocolHandler, driverHandler.Driver):
 			return True
 		return False
 
+	def sendMessage(self, messageType: protocol.MessageType, **payload: Any):
+		try:
+			super().sendMessage(messageType, **payload)
+		except OSError as e:
+			if e.winerror != ERROR_PIPE_NOT_CONNECTED:
+				raise
+			# The client is gone. The read that waits on the channel fails as well and ends the connection.
+			log.debugWarning("Client is gone, message not sent")
+
 	@abstractmethod
 	def _handleRemoteDisconnect(self):
 		return

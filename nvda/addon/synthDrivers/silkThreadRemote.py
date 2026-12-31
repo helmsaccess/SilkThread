@@ -229,8 +229,7 @@ class remoteSynthDriver(driver.RemoteDriver, synthDriverHandler.SynthDriver):
 		try:
 			self._sendSpeechMessage(speechMessages.Cancel())
 		except OSError:
-			# NVDA cancels the speech of every synthesizer it ends, also one whose client is gone.
-			log.debugWarning("Error cancelling speech", exc_info=True)
+			log.warning("Error cancelling speech", exc_info=True)
 
 	def pause(self, switch):
 		try:

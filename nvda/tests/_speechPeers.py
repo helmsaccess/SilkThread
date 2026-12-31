@@ -565,6 +565,8 @@ class HostSide:
 	def __init__(self, client: Callable[[HostSide], bool] | None = None):
 		self.mainThread: list = []
 		self.reports: list[str] = []
+		# Warnings and errors in NVDA's log.
+		self.logged: list[str] = []
 		self.localTones: list[tuple] = []
 		# What NVDA read from the driver when its voice changed.
 		self.voiceNames: list[str] = []
@@ -577,8 +579,8 @@ class HostSide:
 		doneSpeaking.register(self._onDone)
 		log = SimpleNamespace(
 			debug=lambda *_args, **_kwargs: None,
-			warning=lambda *_args, **_kwargs: None,
-			error=lambda *_args, **_kwargs: None,
+			warning=lambda text, **_kwargs: self.logged.append(text),
+			error=lambda text, **_kwargs: self.logged.append(text),
 			debugWarning=lambda *_args, **_kwargs: None,
 		)
 

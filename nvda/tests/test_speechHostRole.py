@@ -136,6 +136,37 @@ class TestSpeak(HostRoleTestCase):
 		self.assertEqual(self.driver.sent(), [{"type": "pause", "on": True}, {"type": "pause", "on": False}])
 
 
+class TestClientIsGone(HostRoleTestCase):
+	def writesFailWith(self, code: int):
+		def write(_data):
+			error = OSError()
+			error.winerror = code
+			raise error
+
+		self.driver._dev.write = write
+
+	def test_what_is_sent_to_it_is_no_error(self):
+		self.side.connect()
+		self.writesFailWith(233)
+		self.driver.speak(["text"])
+		self.driver.cancel()
+		self.driver.pause(True)
+		self.driver.handle_decideBeep(440, 50)
+		# The end is reported once, by the read that fails.
+		self.assertEqual(self.side.reports, [])
+		self.assertEqual(self.side.logged, [])
+		self.driver._onReadError(233)
+		self.assertEqual(self.side.reports, ["disconnected"])
+
+	def test_any_other_error_is_reported(self):
+		self.side.connect()
+		self.writesFailWith(5)
+		self.driver.cancel()
+		self.driver.speak(["text"])
+		self.assertEqual(self.side.logged, ["Error cancelling speech", "Error speaking"])
+		self.assertEqual(self.side.reports, ["disconnected"])
+
+
 class TestOutputOfTheClient(HostRoleTestCase):
 	def test_commands_and_languages_follow_the_output(self):
 		self.side.connect(features=("rate", "break"), languages=("de-DE", "en-US"))
