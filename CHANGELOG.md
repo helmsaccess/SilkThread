@@ -16,5 +16,7 @@ Will be released as 0.8.0.
   automatically", off by default). Orca says when the connection is interrupted and when it is back.
 - NVDA: speech and braille of a remote session come back by themselves after NVDA's configuration was
   reverted (NVDA+Ctrl+R).
+- NVDA: the setting "Enable Microsoft Remote Desktop support" is gone. Outgoing remote sessions are
+  switched on and off only in the list at the top of SilkThread's settings.
 - User guide and changelog come with both products, in English and German. NVDA: Help in the add-on
   store and a button on the settings page. Orca: buttons in the list of remote connections.

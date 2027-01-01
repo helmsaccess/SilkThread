@@ -116,14 +116,6 @@ class SilkThreadSettingsPanel(SettingsPanel):
 		)
 		self.persistentRegistrationCheckbox.Value = configuration.getPersistentRegistration()
 
-		# Translators: The label for a setting in the settings panel to enable
-		# outgoing remote sessions through the Microsoft Remote Desktop client.
-		remoteDesktopSupportText = _("Enable &Microsoft Remote Desktop support")
-		self.remoteDesktopSupportCheckbox = clientGroup.addItem(
-			wx.CheckBox(clientGroupBox, label=remoteDesktopSupportText),
-		)
-		self.remoteDesktopSupportCheckbox.Value = configuration.getRemoteDesktopSupport()
-
 		# Translators: The label for a combobox in the settings panel to control connection notifications.
 		connectionNotificationsLabelText = _("&Notify of connection changes with")
 		connectionNotificationsChoices = [
@@ -185,7 +177,6 @@ class SilkThreadSettingsPanel(SettingsPanel):
 		)
 		self.driverSettingsManagementCheckbox.Enable(isClient)
 		self.persistentRegistrationCheckbox.Enable(isClient and config.isInstalledCopy())
-		self.remoteDesktopSupportCheckbox.Enable(isClient)
 		self.connectionNotificationsList.Enable(isClient)
 		self.incomingSpeechPitchChangeSpinCtrl.Enable(isClient)
 		self.rdPipeLogLevelList.Enable(self.persistentRegistrationCheckbox.IsEnabled())
@@ -226,9 +217,6 @@ class SilkThreadSettingsPanel(SettingsPanel):
 		] = self.driverSettingsManagementCheckbox.IsChecked()
 		config.conf[configuration.CONFIG_SECTION_NAME][configuration.PERSISTENT_REGISTRATION_SETTING_NAME] = (
 			self.persistentRegistrationCheckbox.IsChecked() and isClient
-		)
-		config.conf[configuration.CONFIG_SECTION_NAME][configuration.REMOTE_DESKTOP_SETTING_NAME] = (
-			self.remoteDesktopSupportCheckbox.IsChecked()
 		)
 		config.conf[configuration.CONFIG_SECTION_NAME][
 			configuration.CONNECTION_NOTIFICATIONS_SETTING_NAME

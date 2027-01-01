@@ -66,7 +66,6 @@ class ConnectionNotifications(DisplayStringIntEnum):
 CONFIG_SECTION_NAME = "silkThread"
 OPERATING_MODE_SETTING_NAME = "operatingMode"
 PERSISTENT_REGISTRATION_SETTING_NAME = "persistentRegistration"
-REMOTE_DESKTOP_SETTING_NAME = "enableRemoteDesktopSupport"
 RECOVER_REMOTE_SPEECH_SETTING_NAME = "recoverRemoteSpeech"
 DRIVER_SETTINGS_MANAGEMENT_SETTING_NAME = "driverSettingsManagement"
 CONNECTION_NOTIFICATIONS_SETTING_NAME = "connectionNotifications"
@@ -75,7 +74,6 @@ SYNCHRONIZE_CAPS_LOCK_SETTING_NAME = "synchronizeCapsLock"
 CONFIG_SPEC = {
 	OPERATING_MODE_SETTING_NAME: "integer(default=3, min=1, max=3)",
 	PERSISTENT_REGISTRATION_SETTING_NAME: "boolean(default=false)",
-	REMOTE_DESKTOP_SETTING_NAME: "boolean(default=true)",
 	RECOVER_REMOTE_SPEECH_SETTING_NAME: "boolean(default=true)",
 	DRIVER_SETTINGS_MANAGEMENT_SETTING_NAME: "boolean(default=false)",
 	CONNECTION_NOTIFICATIONS_SETTING_NAME: "integer(default=1, min=0, max=3)",
@@ -98,10 +96,6 @@ def getOperatingMode(fromCache: bool = False) -> OperatingMode:
 
 def getPersistentRegistration(fromCache: bool = False) -> bool:
 	return _getSetting(PERSISTENT_REGISTRATION_SETTING_NAME, fromCache)
-
-
-def getRemoteDesktopSupport(fromCache: bool = False) -> bool:
-	return _getSetting(REMOTE_DESKTOP_SETTING_NAME, fromCache)
 
 
 def getRecoverRemoteSpeech(fromCache: bool = False) -> bool:

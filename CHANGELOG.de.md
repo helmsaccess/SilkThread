@@ -17,6 +17,9 @@ Wird als 0.8.0 veröffentlicht.
   Verbindung unterbrochen und wenn sie wieder da ist.
 - NVDA: Sprache und Braille einer Remotesitzung kommen von selbst wieder, nachdem die Konfiguration
   von NVDA zurückgesetzt wurde (NVDA+Strg+R).
+- NVDA: Die Einstellung „Microsoft-Remotedesktop-Unterstützung aktivieren“ entfällt. Ausgehende
+  Remotesitzungen werden nur noch in der Liste oben in den SilkThread-Einstellungen ein- und
+  ausgeschaltet.
 - Benutzerhandbuch und Änderungen liegen beiden Produkten auf Deutsch und Englisch bei. NVDA: Hilfe
   im Store für NVDA-Erweiterungen und eine Schaltfläche auf der Einstellungsseite. Orca:
   Schaltflächen in der Liste der Remoteverbindungen.

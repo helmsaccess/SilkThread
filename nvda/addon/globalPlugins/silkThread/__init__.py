@@ -82,8 +82,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	@classmethod
 	def _registerRdPipeInRegistry(cls):
 		persistent = config.isInstalledCopy() and configuration.getPersistentRegistration()
-		rdp = configuration.getRemoteDesktopSupport()
-		if rdp and cls._updateRegistryForRdPipe(True) and not persistent:
+		if cls._updateRegistryForRdPipe(True) and not persistent:
 			atexit.register(cls._unregisterRdPipeFromRegistry)
 
 	def initializeOperatingModeServer(self):
@@ -237,7 +236,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	@classmethod
 	def _unregisterRdPipeFromRegistry(cls) -> bool:
 		atexit.unregister(cls._unregisterRdPipeFromRegistry)
-		return configuration.getRemoteDesktopSupport() and cls._updateRegistryForRdPipe(False)
+		return cls._updateRegistryForRdPipe(False)
 
 	def terminate(self):
 		try:
@@ -298,10 +297,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			if oldDriverSettingsManagement is not newDriverSettingsManagement:
 				for handler in self._handlers.values():
 					handler._handleDriverChanged(handler._driver)
-			oldRdp = configuration.getRemoteDesktopSupport(True)
-			newRdp = configuration.getRemoteDesktopSupport(False)
-			if oldRdp is not newRdp:
-				self._updateRegistryForRdPipe(newRdp)
 		configuration.updateConfigCache()
 
 	def _handlePostConfigReset(self):

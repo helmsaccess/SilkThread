@@ -207,7 +207,6 @@ NVDA-Menü, Optionen, Einstellungen, Kategorie **SilkThread**.
      Erlaubnis spricht die aktuelle Stimme alles.
    - *Unterstützung für ausgehende Remotesitzungen nach dem Beenden von NVDA
      beibehalten.*
-   - *Microsoft-Remotedesktop-Unterstützung aktivieren.*
    - *Benachrichtigung über Verbindungsänderungen mit*: aus, Meldungen, Klänge oder
      beides.
    - *Tonhöhenänderung für Sprache vom Remotecomputer (Prozent)*: unterscheidet entfernte
@@ -277,7 +276,7 @@ Wurde der Remotecomputer neu gestartet, erhalten Sie dort eine neue Sitzung.
 | Keine Sprache aus der Sitzung | Prüfen, ob beide Seiten SilkThread in derselben Version haben und es für diese Richtung eingeschaltet ist. Eine Ablehnung wird mit beiden Versionen angesagt. RDAccess, RD Access Orca Mod und Orca Remote arbeiten nicht mit SilkThread zusammen: auf beiden Seiten SilkThread installieren. |
 | Die Einstellungskategorie SilkThread fehlt | Eine alte Erweiterung ist aktiv; NVDA hat sie in einer Meldung genannt. Deaktivieren und NVDA neu starten. |
 | NVDA in der Sitzung wechselt nicht zur Remote-Sprachausgabe | In NVDA als Synthesizer „SilkThread-Remote-Sprachausgabe“ und als Braillezeile „SilkThread-Remote-Braillezeile“ wählen oder den automatischen Wechsel einschalten. |
-| Von Windows aus kommt keine Verbindung zustande | In den SilkThread-Einstellungen ausgehende Sitzungen und die Unterstützung für Microsoft Remotedesktop einschalten; dann mstsc schließen und neu verbinden. Diagnosebericht öffnen. |
+| Von Windows aus kommt keine Verbindung zustande | In den SilkThread-Einstellungen ausgehende Remotesitzungen einschalten; dann mstsc schließen und neu verbinden. Diagnosebericht öffnen. |
 | Die Stimme klingt falsch | Dem Befehl „Sprache und Braille des verbundenen Computers ansagen“ in Orca eine Taste geben und ihn in der Sitzung ausführen; er nennt jeden wirkenden Unterschied. |
 | SilkThread für Orca sagt, dass etwas fehlt | `~/.local/bin/silkthread-setup` in einem Terminal starten und bei der Funktion mit Ja antworten. Alles andere funktioniert auch ohne. |
 | „FreeRDP kann das SilkThread-Plugin nicht laden“ | Das Paket `silkthread-freerdp` entfernen und das System aktualisieren, dann `~/.local/bin/silkthread-setup` starten. |

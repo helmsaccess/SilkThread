@@ -197,7 +197,6 @@ NVDA menu, Preferences, Settings, category **SilkThread**.
      voice.* An Orca server then chooses among NVDA's voices; without it the current
      voice speaks everything.
    - *Keep support for outgoing remote sessions after NVDA exits.*
-   - *Enable Microsoft Remote Desktop support.*
    - *Notify of connection changes with*: off, messages, sounds or both.
    - *Pitch change for speech from the remote computer (percent)*: tells remote from
      local speech.
@@ -260,7 +259,7 @@ If the remote computer was restarted, you get a new session there.
 | No speech from the session | Check that both sides have SilkThread in the same version and that it is enabled for this direction. A refusal is announced with both versions. RDAccess, RD Access Orca Mod and Orca Remote do not work with SilkThread: install SilkThread on both sides. |
 | SilkThread's settings category is missing | An old add-on is active; NVDA showed a message naming it. Disable it and restart NVDA. |
 | NVDA in the session does not switch to remote speech | Choose "SilkThread remote speech" in NVDA's synthesizer list and "SilkThread remote braille" in the braille display list, or enable the automatic switch. |
-| Outgoing sessions from Windows do not connect | In the SilkThread settings: outgoing sessions and Microsoft Remote Desktop support enabled; then close mstsc and connect again. Open the diagnostics report. |
+| Outgoing sessions from Windows do not connect | In the SilkThread settings: outgoing remote sessions enabled; then close mstsc and connect again. Open the diagnostics report. |
 | The voice sounds wrong | Give the command "Report speech and braille of the connected computer" a key in Orca and use it in the session; it names every difference in effect. |
 | SilkThread for Orca says that something is missing | Run `~/.local/bin/silkthread-setup` in a terminal and answer yes for the function. Everything else works without it. |
 | "FreeRDP cannot load the SilkThread add-in" | Remove the package `silkthread-freerdp` and update the system, then run `~/.local/bin/silkthread-setup`. |

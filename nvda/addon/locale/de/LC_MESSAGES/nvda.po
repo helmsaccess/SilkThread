@@ -115,12 +115,6 @@ msgstr ""
 "&Unterstützung für ausgehende Remotesitzungen nach dem Beenden von NVDA "
 "beibehalten"
 
-#. Translators: The label for a setting in the settings panel to enable
-#. outgoing remote sessions through the Microsoft Remote Desktop client.
-#: addon/globalPlugins/silkThread/settingsPanel.py:117
-msgid "Enable &Microsoft Remote Desktop support"
-msgstr "&Microsoft-Remotedesktop-Unterstützung aktivieren"
-
 #. Translators: The label for a combobox in the settings panel to control connection notifications.
 #: addon/globalPlugins/silkThread/settingsPanel.py:124
 msgid "&Notify of connection changes with"
