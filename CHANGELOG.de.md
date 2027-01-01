@@ -22,6 +22,8 @@ Wird als 0.8.0 veröffentlicht.
   ausgeschaltet.
 - NVDA: In den SilkThread-Einstellungen verdeckt die Schaltfläche für das Protokoll der
   Verbindungskomponente nicht mehr das Kontrollfeld für den Wechsel zur Remote-Sprachausgabe.
+- NVDA: Die Buchstaben für die Alt-Taste in den SilkThread-Einstellungen sind nicht mehr dieselben
+  wie die des Einstellungsdialogs von NVDA. Die Seite passt ohne seitliches Scrollen in den Dialog.
 - Benutzerhandbuch und Änderungen liegen beiden Produkten auf Deutsch und Englisch bei. NVDA: Hilfe
   im Store für NVDA-Erweiterungen und eine Schaltfläche auf der Einstellungsseite. Orca:
   Schaltflächen in der Liste der Remoteverbindungen.

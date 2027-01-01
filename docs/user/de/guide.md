@@ -182,10 +182,10 @@ Die Sitzung klingt wie Ihr eigener Bildschirmleser, mit Ihren Stimmen und Werten
 Sprache. Geschwindigkeit, Tonhöhe und Lautstärke auf dem Remotecomputer zählen nur als
 Unterschied zu seiner globalen Stimmeinstellung; Orcas Tasten für schneller und langsamer
 wirken dort also ebenfalls. Läuft auf dem Remotecomputer NVDA, wirken die Tasten für die
-Geschwindigkeit nur mit NVDA auf diesem Computer und nur, wenn Sie hier *Dem Remotecomputer
-erlauben, Sprach- und Brailleeinstellungen einschließlich der Stimme zu ändern* einschalten
-(ab Werk aus); sie ändern dann die Einstellungen dieses Computers. Satzzeichen und
-Großbuchstaben bestimmt der Bildschirmleser des Remotecomputers.
+Geschwindigkeit nur mit NVDA auf diesem Computer und nur, wenn Sie hier *Remotecomputer darf
+Sprach- und Brailleeinstellungen ändern, auch die Stimme* einschalten (ab Werk aus);
+sie ändern dann die Einstellungen dieses Computers. Satzzeichen und Großbuchstaben bestimmt der
+Bildschirmleser des Remotecomputers.
 
 ## Einstellungen
 
@@ -202,9 +202,9 @@ NVDA-Menü, Optionen, Einstellungen, Kategorie **SilkThread**.
   der Sitzung, wenn Sie ihr Fenster verlassen und wenn sie endet.
 - **Eingehend**: *Automatisch zur Remote-Sprachausgabe wechseln, sobald verfügbar*.
 - **Ausgehend**:
-   - *Dem Remotecomputer erlauben, Sprach- und Brailleeinstellungen einschließlich der
-     Stimme zu ändern.* Ein Orca-Server wählt dann unter den Stimmen von NVDA; ohne die
-     Erlaubnis spricht die aktuelle Stimme alles.
+   - *Remotecomputer darf Sprach- und Brailleeinstellungen ändern, auch die Stimme.* Ein
+     Orca-Server wählt dann unter den Stimmen von NVDA; ohne die Erlaubnis
+     spricht die aktuelle Stimme alles.
    - *Unterstützung für ausgehende Remotesitzungen nach dem Beenden von NVDA
      beibehalten.*
    - *Benachrichtigung über Verbindungsänderungen mit*: aus, Meldungen, Klänge oder

@@ -48,7 +48,8 @@ class SilkThreadSettingsPanel(SettingsPanel):
 			"Update both sides together.",
 		).format(version=product.VERSION)
 		counterpart = wx.StaticText(self, label=counterpartText)
-		counterpart.Wrap(self.scaleSize(550))
+		# As wide as fits without horizontal scrolling at the default size of the dialog.
+		counterpart.Wrap(self.scaleSize(540))
 		sizer_helper.addItem(counterpart)
 		# Translators: The label for a list of check boxes in the settings panel
 		# to choose for which kind of remote sessions the add-on is active.
@@ -101,7 +102,7 @@ class SilkThreadSettingsPanel(SettingsPanel):
 		# Translators: The label for a setting in the settings panel that allows the remote computer
 		# to read and change the speech and braille settings of this computer, and to choose its voice.
 		driverSettingsManagementText = _(
-			"&Allow the remote computer to change speech and braille settings, including the voice",
+			"Allow the remote computer to change &speech and braille settings, including the voice",
 		)
 		self.driverSettingsManagementCheckbox = clientGroup.addItem(
 			wx.CheckBox(clientGroupBox, label=driverSettingsManagementText),
@@ -163,7 +164,7 @@ class SilkThreadSettingsPanel(SettingsPanel):
 
 		# Translators: The label for a button in the settings panel to open the list of changes
 		# in the web browser.
-		label = _("Open &changelog")
+		label = _("Open c&hangelog")
 		self.openChangelogButton = sizer_helper.addItem(wx.Button(self, label=label))
 		self.openChangelogButton.Bind(wx.EVT_BUTTON, self.openChangelog)
 

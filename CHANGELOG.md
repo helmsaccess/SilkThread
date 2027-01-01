@@ -20,5 +20,7 @@ Will be released as 0.8.0.
   switched on and off only in the list at the top of SilkThread's settings.
 - NVDA: in SilkThread's settings, the button for the connection component's log no longer covers the
   check box for switching to remote speech.
+- NVDA: the letters for the Alt key in SilkThread's settings no longer clash with those of NVDA's
+  settings dialog. The page fits into the dialog without scrolling sideways.
 - User guide and changelog come with both products, in English and German. NVDA: Help in the add-on
   store and a button on the settings page. Orca: buttons in the list of remote connections.

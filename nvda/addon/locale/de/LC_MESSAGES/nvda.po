@@ -101,11 +101,10 @@ msgstr "Ausgehende Remotesitzungen"
 
 #: addon/globalPlugins/silkThread/settingsPanel.py:100
 msgid ""
-"&Allow the remote computer to change speech and braille settings, including "
+"Allow the remote computer to change &speech and braille settings, including "
 "the voice"
 msgstr ""
-"Dem Remotecomputer erlauben, Sprach- und Brailleeinstellungen einschließlich "
-"der Stimme zu &ändern"
+"Remotecomputer darf Sprach- und Brailleeinstellungen &ändern, auch die Stimme"
 
 #. Translators: The label for a setting in the settings panel to keep the support for
 #. outgoing remote sessions registered in Windows after NVDA has exited.
@@ -118,7 +117,7 @@ msgstr ""
 #. Translators: The label for a combobox in the settings panel to control connection notifications.
 #: addon/globalPlugins/silkThread/settingsPanel.py:124
 msgid "&Notify of connection changes with"
-msgstr "&Benachrichtigung über Verbindungsänderungen mit"
+msgstr "Benachrichtigung über &Verbindungsänderungen mit"
 
 #. Translators: The label for a spin control in the settings panel to set the
 #. pitch change in percent applied to speech from the remote computer.
@@ -146,7 +145,7 @@ msgstr "Diagnosebericht öffnen..."
 #. Translators: The label for a button in the settings panel to open the list of changes
 #. in the web browser.
 #: addon/globalPlugins/silkThread/settingsPanel.py
-msgid "Open &changelog"
+msgid "Open c&hangelog"
 msgstr "Ä&nderungen öffnen"
 
 #. Translators: Message to report wrong configuration of operating mode.
@@ -176,9 +175,7 @@ msgstr "Eingehende Remotesitzungen (dieser Computer ist der Remotecomputer)"
 #. Translators: A choice in the settings panel: this computer connects to another computer.
 #: addon/lib/configuration.py:32
 msgid "Outgoing remote sessions (this computer connects to a remote computer)"
-msgstr ""
-"Ausgehende Remotesitzungen (dieser Computer verbindet sich mit einem "
-"Remotecomputer)"
+msgstr "Ausgehende Remotesitzungen (dieser Computer verbindet sich mit einem anderen)"
 
 #. Translators: A choice in a combo box in the settings panel for connection notifications.
 #: addon/lib/configuration.py:53
