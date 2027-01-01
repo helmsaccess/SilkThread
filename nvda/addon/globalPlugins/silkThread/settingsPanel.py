@@ -153,7 +153,7 @@ class SilkThreadSettingsPanel(SettingsPanel):
 		# Translators: The label for a button in the settings panel to open the log
 		# of the component that connects NVDA to the remote desktop client.
 		label = _("Open connection component log...")
-		self.openRdPipeLogButton = clientGroup.addItem(wx.Button(self, label=label))
+		self.openRdPipeLogButton = clientGroup.addItem(wx.Button(clientGroupBox, label=label))
 		self.openRdPipeLogButton.Bind(wx.EVT_BUTTON, self.showRdPipeLogViewer)
 
 		# Translators: The label for a button in the settings panel to open a diagnostics report.

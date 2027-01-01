@@ -20,6 +20,8 @@ Wird als 0.8.0 veröffentlicht.
 - NVDA: Die Einstellung „Microsoft-Remotedesktop-Unterstützung aktivieren“ entfällt. Ausgehende
   Remotesitzungen werden nur noch in der Liste oben in den SilkThread-Einstellungen ein- und
   ausgeschaltet.
+- NVDA: In den SilkThread-Einstellungen verdeckt die Schaltfläche für das Protokoll der
+  Verbindungskomponente nicht mehr das Kontrollfeld für den Wechsel zur Remote-Sprachausgabe.
 - Benutzerhandbuch und Änderungen liegen beiden Produkten auf Deutsch und Englisch bei. NVDA: Hilfe
   im Store für NVDA-Erweiterungen und eine Schaltfläche auf der Einstellungsseite. Orca:
   Schaltflächen in der Liste der Remoteverbindungen.

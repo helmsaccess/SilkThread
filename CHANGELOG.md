@@ -18,5 +18,7 @@ Will be released as 0.8.0.
   reverted (NVDA+Ctrl+R).
 - NVDA: the setting "Enable Microsoft Remote Desktop support" is gone. Outgoing remote sessions are
   switched on and off only in the list at the top of SilkThread's settings.
+- NVDA: in SilkThread's settings, the button for the connection component's log no longer covers the
+  check box for switching to remote speech.
 - User guide and changelog come with both products, in English and German. NVDA: Help in the add-on
   store and a button on the settings page. Orca: buttons in the list of remote connections.
